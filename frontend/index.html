@@ -1525,7 +1525,7 @@ const SKILL_SHORT={
   "Resilience & Composure":"Resilience &\nComposure",
 };
 
-function RadarChart({skills,size=340}){
+function SkillsRadarChart({skills,size=340}){
   const n=skills.length||6;
   const cx=size/2,cy=size/2,maxR=size*0.34;
   const ang=i=>(Math.PI*2*i/n)-Math.PI/2;
@@ -1606,7 +1606,7 @@ function HumanSkills({lawyerId}){
 
         {/* Center — radar */}
         <Card className="p-4 md:p-6 flex flex-col items-center justify-center glow" glow>
-          <RadarChart skills={data.skills}/>
+          <SkillsRadarChart skills={data.skills}/>
           <div className="grid grid-cols-2 gap-2 w-full mt-3">
             {data.skills.map(s=>(
               <div key={s.name} className="bg-panel2 rounded-lg px-2 py-1.5 text-center border border-edge">
