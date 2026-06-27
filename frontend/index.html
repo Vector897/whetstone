@@ -160,22 +160,72 @@ const RadialProgress=({score,max,dim,size=80})=>{
 /* ── Voice hook ── */
 function useVoice(onResult){
   const [listening,setListening]=useState(false);
+  const [voiceError,setVoiceError]=useState("");
   const recRef=useRef(null);
   const SR=typeof window!=="undefined"&&(window.SpeechRecognition||window.webkitSpeechRecognition);
-  const toggle=()=>{
-    if(!SR){alert("Voice mode requires Chrome or Edge.");return;}
-    if(listening){recRef.current?.stop();setListening(false);return;}
-    const rec=new SR();
-    rec.continuous=false;rec.interimResults=true;rec.lang="en-GB";
-    rec.onstart=()=>setListening(true);
-    rec.onend=()=>setListening(false);
-    rec.onresult=e=>{
-      const txt=Array.from(e.results).map(r=>r[0].transcript).join("");
-      onResult(txt,e.results[e.results.length-1].isFinal);
-    };
-    rec.start();recRef.current=rec;
+
+  const requestMic=async()=>{
+    if(!navigator.mediaDevices?.getUserMedia) return true;
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      stream.getTracks().forEach(t=>t.stop());
+      return true;
+    }catch(err){
+      setVoiceError("Microphone permission denied. Allow mic access for this site in browser settings.");
+      return false;
+    }
   };
-  return{listening,toggle,supported:!!SR};
+
+  const toggle=async()=>{
+    if(!SR){
+      alert("Voice mode requires Chrome or Edge. Safari and Firefox do not support Web Speech API.");
+      return;
+    }
+    if(listening){
+      recRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    setVoiceError("");
+    if(!(await requestMic())) return;
+
+    const rec=new SR();
+    rec.continuous=true;
+    rec.interimResults=true;
+    rec.lang="en-GB";
+    rec.maxAlternatives=1;
+
+    rec.onstart=()=>{setListening(true);setVoiceError("");};
+    rec.onend=()=>{setListening(false);recRef.current=null;};
+    rec.onerror=(e)=>{
+      setListening(false);
+      recRef.current=null;
+      const messages={
+        "not-allowed":"Microphone blocked. Click the lock icon in the address bar and allow microphone access.",
+        "service-not-allowed":"Speech recognition blocked. Use Chrome or Edge on http://localhost:8000.",
+        "no-speech":"No speech detected. Speak clearly and try again.",
+        "network":"Speech service unavailable. Check your internet connection.",
+        "aborted":"Voice input stopped.",
+      };
+      setVoiceError(messages[e.error]||("Voice error: "+e.error));
+    };
+    rec.onresult=(e)=>{
+      let transcript="";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        transcript+=e.results[i][0].transcript;
+      }
+      if(transcript.trim()) onResult(transcript.trim(),e.results[e.results.length-1].isFinal);
+    };
+
+    try{
+      rec.start();
+      recRef.current=rec;
+    }catch(err){
+      setVoiceError("Could not start voice recognition. Use Chrome or Edge on http://localhost:8000.");
+    }
+  };
+
+  return{listening,toggle,supported:!!SR,voiceError};
 }
 
 function Dojo({lawyerId,goDebrief}){
@@ -227,7 +277,7 @@ function Dojo({lawyerId,goDebrief}){
     catch(e){alert(e.message);}setBusy(false);
   };
 
-  const {listening,toggle:toggleVoice,supported:voiceOk}=useVoice((txt,isFinal)=>setInput(txt));
+  const {listening,toggle:toggleVoice,supported:voiceOk,voiceError}=useVoice((txt,isFinal)=>setInput(txt));
 
   // ── Persona picker screen ──
   if(picking&&!sessionId)return(
@@ -434,18 +484,24 @@ function Dojo({lawyerId,goDebrief}){
 
       {/* Input */}
       <div className="flex gap-2 mt-3">
-        {voiceOk&&(
-          <button onClick={toggleVoice}
+        {voiceOk?(
+          <button type="button" onClick={toggleVoice} title={listening?"Stop listening":"Start voice input"}
             className={cl("shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-all relative",
               listening?"bg-danger/20 border border-danger text-danger":"bg-panel2 border border-edge text-muted hover:border-edge2 hover:text-white")}>
             {listening&&<span className="pulse-dot absolute inset-0 rounded-xl"/>}
             🎙️
           </button>
+        ):(
+          <div className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center bg-panel2 border border-edge text-dim text-xs" title="Voice requires Chrome or Edge">—</div>
         )}
-        <input value={input} onChange={e=>setInput(e.target.value)}
-          onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()}
-          placeholder={listening?"Listening… (speak now)":"Make your move — offer, argue, counter-propose…"}
-          className="flex-1 bg-panel2 border border-edge rounded-xl px-4 py-3 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
+        <div className="flex-1">
+          <input value={input} onChange={e=>setInput(e.target.value)}
+            onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()}
+            placeholder={listening?"Listening… (speak now)":"Make your move — offer, argue, counter-propose…"}
+            className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
+          {voiceError&&<p className="text-xs text-danger mt-1.5">{voiceError}</p>}
+          {!voiceOk&&<p className="text-[10px] text-dim mt-1">Voice input: use Chrome or Edge on localhost.</p>}
+        </div>
         <Btn onClick={send} disabled={busy||!input.trim()}>Send</Btn>
       </div>
     </div>
