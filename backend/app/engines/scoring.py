@@ -3,7 +3,7 @@ All output in English.
 """
 from __future__ import annotations
 from .. import llm, config
-from . import grounding
+from . import grounding, orchestrator
 
 
 def _transcript_text(session: dict) -> str:
@@ -32,7 +32,7 @@ def score(session: dict) -> dict:
 
     sys = f"""You are Whetstone's Scoring & Coaching Engine. Evaluate a junior lawyer's performance.
 
-MANDATORY: Every verdict MUST be evidence-anchored — cite the specific turn number and a quote from the transcript.
+MANDATORY: Every verdict MUST be evidence-anchored — cite the specific turn number and a VERBATIM quote from the transcript.
 Use analytic rubric scoring (each criterion scored independently — no halo effect).
 
 SCENARIO: {sc.get('clause_name','')} | Arena: {arena}
@@ -54,15 +54,23 @@ DIMENSION MAPPING (for the 5 dashboard dimensions):
 - "Pressure Resistance" → R5, R6 (if applicable)
 - "Legal Reasoning"     → R6 (or the reasoning criterion)
 
+CHAIN-OF-THOUGHT REQUIRED — before writing rubric_results, complete this reasoning:
+For each rubric criterion:
+  a. Which user turns are relevant to this criterion?
+  b. What did the user actually say (quote verbatim)?
+  c. Does it meet the criterion? Why or why not?
+  d. What is the verdict and score?
+
 OUTPUT — single JSON object only:
 {{
+  "_reasoning_chain": "For R1: turns X,Y relevant. User said '...'. This MET/UNMET because... For R2: ...",
   "rubric_results": [
     {{
       "id": "R1",
       "dimension": "<one of the 5>",
       "verdict": "MET or UNMET (or 0/1/2 for 0-2 type)",
       "evidence_turn": <turn number>,
-      "evidence_quote": "<exact quote from transcript>",
+      "evidence_quote": "<verbatim quote copied from transcript>",
       "comment": "<why this verdict — 1-2 sentences>"
     }}
   ],
@@ -92,10 +100,11 @@ SCORING GUIDE for dimension_scores:
         {"role": "system", "content": sys},
         {"role": "user", "content": "Full transcript:\n\n" + _transcript_text(session)},
     ]
-    result = llm.chat_json(msg, model=config.JUDGE_MODEL, temperature=0.15, max_tokens=3000,
+    result = llm.chat_json(msg, model=config.JUDGE_MODEL, temperature=0.15, max_tokens=3200,
                            retries=2)
     result = grounding.validate_score_output(result)               # schema guard + score clamp
     result = grounding.verify_scoring_quotes(result, session["transcript"])  # quote grounding
+    result["coach_plan"] = orchestrator.run_coach(session, result) # Coach Agent
     session["finished"] = True
     session["score"] = result
     return result

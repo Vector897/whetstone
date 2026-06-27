@@ -65,6 +65,15 @@ def init() -> None:
         text        TEXT NOT NULL,
         metadata    TEXT DEFAULT '{}'
     );
+    CREATE TABLE IF NOT EXISTS score_overrides (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id  TEXT NOT NULL,
+        rubric_id   TEXT NOT NULL,
+        verdict     TEXT NOT NULL,
+        reason      TEXT DEFAULT '',
+        reviewer_id TEXT DEFAULT 'senior',
+        created_at  TEXT DEFAULT (datetime('now'))
+    );
     """)
 
 
@@ -179,6 +188,23 @@ def corpus_search(clause_type: str, limit: int = 10) -> list:
 
 def corpus_count() -> int:
     return _conn().execute("SELECT COUNT(*) FROM corpus").fetchone()[0]
+
+
+def override_add(session_id: str, rubric_id: str, verdict: str,
+                 reason: str = "", reviewer_id: str = "senior") -> None:
+    _conn().execute(
+        "INSERT INTO score_overrides (session_id, rubric_id, verdict, reason, reviewer_id) "
+        "VALUES (?,?,?,?,?)",
+        (session_id, rubric_id, verdict, reason, reviewer_id))
+    _conn().commit()
+
+
+def overrides_get(session_id: str) -> list[dict]:
+    rows = _conn().execute(
+        "SELECT rubric_id, verdict, reason, reviewer_id, created_at "
+        "FROM score_overrides WHERE session_id=? ORDER BY created_at DESC",
+        (session_id,)).fetchall()
+    return [dict(r) for r in rows]
 
 
 def recommended_difficulty(lawyer_id: str) -> int:

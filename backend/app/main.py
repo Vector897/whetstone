@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from . import config, state, db, llm
-from .engines import adversary, scoring, redteam, desensitize
+from .engines import adversary, scoring, redteam, desensitize, orchestrator
 from .data import cellar, edgar, bigquery as bq
 
 # ── App setup ─────────────────────────────────────────────────────────────────
@@ -158,6 +158,7 @@ def score_round(req: ScoreReq):
     if not s["transcript"]:
         raise HTTPException(400, "No transcript to score yet")
     result = scoring.score(s)
+    result["session_id"] = req.session_id          # expose for HITL override
     state.record_progress(s["lawyer_id"], result.get("dimension_scores", {}))
     state.save(s)
     return result
@@ -195,6 +196,37 @@ class DebugReq(BaseModel):
 def redteam_grade(req: DebugReq):
     sc = load_scenario(req.scenario_id)
     return redteam.grade_debug(sc, req.transcript, req.finding)
+
+
+# ── HITL — Score override ─────────────────────────────────────────────────────
+
+class OverrideReq(BaseModel):
+    session_id:  str
+    rubric_id:   str
+    verdict:     str          # "MET" | "UNMET" | "0" | "1" | "2"
+    reason:      str = ""
+    reviewer_id: str = "senior"
+
+
+@app.post("/api/score/override")
+def score_override(req: OverrideReq):
+    if not db.session_get(req.session_id):
+        raise HTTPException(404, "Session not found")
+    db.override_add(req.session_id, req.rubric_id, req.verdict,
+                    req.reason, req.reviewer_id)
+    return {"ok": True, "overrides": db.overrides_get(req.session_id)}
+
+
+@app.get("/api/score/overrides/{session_id}")
+def get_overrides(session_id: str):
+    return {"overrides": db.overrides_get(session_id)}
+
+
+# ── Agent registry ────────────────────────────────────────────────────────────
+
+@app.get("/api/agents")
+def list_agents():
+    return {"agents": orchestrator.agent_info()}
 
 
 # ── Desensitisation ───────────────────────────────────────────────────────────

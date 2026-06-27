@@ -396,6 +396,28 @@ function Dojo({lawyerId,goDebrief}){
 /* ── DEBRIEF ── */
 function Debrief({data,sc,rawMsgs,replay}){
   const [rewindOpen,setRewindOpen]=useState(false);
+  const [overrideModal,setOverrideModal]=useState(null); // {rubricId, current}
+  const [overrideReason,setOverrideReason]=useState("");
+  const [overrideVerdict,setOverrideVerdict]=useState("UNMET");
+  const [overrides,setOverrides]=useState({}); // rubricId → verdict
+  const sessionId=data&&data.session_id;
+
+  const flagRubric=(r)=>{
+    setOverrideModal({rubricId:r.id,current:r.verdict});
+    setOverrideReason("");
+    setOverrideVerdict(String(r.verdict).toUpperCase()==="MET"?"UNMET":"MET");
+  };
+  const submitOverride=async()=>{
+    if(!overrideModal||!sessionId)return;
+    try{
+      await api("/api/score/override",{
+        session_id:sessionId,rubric_id:overrideModal.rubricId,
+        verdict:overrideVerdict,reason:overrideReason,reviewer_id:"senior"
+      });
+      setOverrides(o=>({...o,[overrideModal.rubricId]:overrideVerdict}));
+    }catch(e){alert("Override failed: "+e.message);}
+    setOverrideModal(null);
+  };
   if(!data)return(
     <div className="afade text-center py-20">
       <div className="text-4xl mb-4">📊</div>
@@ -489,13 +511,20 @@ function Debrief({data,sc,rawMsgs,replay}){
             const met=verdict==="MET"||verdict==="2";
             const unmet=verdict==="UNMET"||verdict==="0";
             return(
-              <div key={i} className="flex gap-3 bg-panel2 rounded-xl p-3 border border-edge arise" style={{animationDelay:`${i*.04}s`}}>
+              <div key={i} className={cl("flex gap-3 bg-panel2 rounded-xl p-3 border arise",
+                overrides[r.id]?"border-warn/40 bg-warn/5":"border-edge")} style={{animationDelay:`${i*.04}s`}}>
                 <div className={cl("text-xs font-mono px-2 py-1 rounded-lg h-fit shrink-0 font-bold",
-                  met?"bg-ok/15 text-ok":unmet?"bg-danger/15 text-danger":"bg-gold/15 text-gold")}>{r.verdict}</div>
+                  (overrides[r.id]||met)&&!overrides[r.id]?"bg-ok/15 text-ok":
+                  overrides[r.id]?"bg-warn/15 text-warn":
+                  unmet?"bg-danger/15 text-danger":"bg-gold/15 text-gold")}>
+                  {overrides[r.id]?`★${overrides[r.id]}`:r.verdict}
+                </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-xs text-dim">{r.id}</span>
                     <Badge color="muted">{r.dimension}</Badge>
+                    {r._quote_unverified&&<Badge color="danger">unverified quote</Badge>}
+                    {overrides[r.id]&&<Badge color="gold">HITL overridden</Badge>}
                   </div>
                   <p className="text-sm">{r.comment}</p>
                   {r.evidence_quote&&(
@@ -504,6 +533,13 @@ function Debrief({data,sc,rawMsgs,replay}){
                     </div>
                   )}
                 </div>
+                {sessionId&&(
+                  <button onClick={()=>flagRubric(r)}
+                    title="Flag for human review"
+                    className="shrink-0 text-xs text-muted hover:text-warn transition-colors mt-0.5">
+                    🚩
+                  </button>
+                )}
               </div>
             );
           })}
@@ -516,6 +552,60 @@ function Debrief({data,sc,rawMsgs,replay}){
           <h3 className="font-bold mb-2 text-sm text-blade">Root Cause Analysis</h3>
           <p className="text-sm text-muted leading-relaxed">{data.attribution}</p>
         </Card>
+      )}
+
+      {/* Coach Plan (Multi-Agent Coach output) */}
+      {data.coach_plan&&data.coach_plan.headline&&(
+        <Card className="p-5 border-ok/20">
+          <h3 className="font-bold mb-1 text-sm text-ok">🎓 Coach Plan</h3>
+          <p className="text-sm font-medium mb-4">{data.coach_plan.headline}</p>
+          <div className="space-y-2 mb-4">
+            {(data.coach_plan.drills||[]).map((d,i)=>(
+              <div key={i} className="bg-panel2 rounded-xl p-3 border border-edge">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-xs font-bold text-ok">Drill {i+1}</span>
+                  <Badge color="muted">{d.dimension}</Badge>
+                  <span className="text-xs font-semibold">{d.title}</span>
+                </div>
+                <p className="text-xs text-muted leading-relaxed">{d.instruction}</p>
+                <p className="text-xs text-dim mt-1 italic">{d.why}</p>
+              </div>
+            ))}
+          </div>
+          {data.coach_plan.encouragement&&(
+            <p className="text-xs text-ok/80 italic border-t border-edge pt-3">{data.coach_plan.encouragement}</p>
+          )}
+        </Card>
+      )}
+
+      {/* HITL Override Modal */}
+      {overrideModal&&(
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={()=>setOverrideModal(null)}>
+          <div className="bg-panel border border-warn/40 rounded-2xl p-6 max-w-md w-full" onClick={e=>e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold text-warn">🚩 HITL Override — {overrideModal.rubricId}</h3>
+              <button onClick={()=>setOverrideModal(null)} className="text-muted hover:text-white text-lg">✕</button>
+            </div>
+            <p className="text-xs text-muted mb-4">Current verdict: <span className="font-bold text-white">{overrideModal.current}</span>. As senior reviewer, you may override this verdict.</p>
+            <div className="mb-3">
+              <label className="text-xs text-muted block mb-1">New verdict</label>
+              <select value={overrideVerdict} onChange={e=>setOverrideVerdict(e.target.value)}
+                className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white">
+                {["MET","UNMET","0","1","2"].map(v=><option key={v} value={v}>{v}</option>)}
+              </select>
+            </div>
+            <div className="mb-4">
+              <label className="text-xs text-muted block mb-1">Reason (required for audit trail)</label>
+              <textarea value={overrideReason} onChange={e=>setOverrideReason(e.target.value)}
+                rows={3} placeholder="e.g. Quote appears in turn 3 under a different paraphrase..."
+                className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white resize-none"/>
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Btn kind="ghost" onClick={()=>setOverrideModal(null)}>Cancel</Btn>
+              <Btn kind="gold" onClick={submitOverride} disabled={!overrideReason.trim()}>Submit Override</Btn>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
