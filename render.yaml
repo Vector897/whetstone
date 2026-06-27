@@ -1,0 +1,14 @@
+# Render Blueprint — full-stack Whetstone (FastAPI + static frontend)
+services:
+  - type: web
+    name: whetstone
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: PYTHONUNBUFFERED
+        value: "1"

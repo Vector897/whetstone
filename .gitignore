@@ -6,6 +6,7 @@
 *.pdf
 # exceptions — code files that happen to use .txt extension
 !backend/requirements.txt
+!requirements.txt
 # README is the only tracked .md (shown on GitHub project page)
 !README.md
 
@@ -41,3 +42,4 @@ data/cache/
 Thumbs.db
 .idea/
 .vscode/
+.vercel

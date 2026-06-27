@@ -1,0 +1,65 @@
+{
+  "id": "litigation_uk_ip_licence_v1",
+  "arena": "litigation",
+  "clause_name": "IP Licence Agreement — Scope Breach & Unpaid Royalties",
+  "jurisdiction": "England & Wales (English law)",
+  "difficulty": "Intermediate",
+  "user_role": "Junior Associate (IP / commercial)",
+  "background": "Your client MediaLab Ltd licensed copyright in a catalogue of digital illustrations to ShopStream Ltd under a simple IP Licence Agreement (English law, exclusive jurisdiction of the courts of England and Wales). Permitted use: ShopStream's e-commerce website only; up to 500 images at any time; no sublicensing or sharing access credentials. ShopStream: (1) used 120 licensed images in its mobile shopping app; (2) gave an affiliate marketing partner access to the image library login; and (3) failed to pay the Q3 royalty invoice of £12,000 for 45 days after the due date. You advise MediaLab that ShopStream is in breach, the licence can be terminated, and MediaLab can pursue unpaid royalties and injunctive relief. The senior partner is testing your analysis before a letter before action goes out.",
+  "user_goals": {
+    "must_have": [
+      "Identify the contractual breaches (scope, sublicensing, non-payment) under the licence agreement",
+      "Explain why termination is available and what notice if any is required",
+      "Address remedies: unpaid royalties and injunctive relief for ongoing use"
+    ],
+    "nice_to_have": [
+      "Refer to copyright infringement for out-of-scope use if licence terminates",
+      "Acknowledge damages quantification challenges without weakening the core advice"
+    ]
+  },
+  "bigquery": {
+    "corpus": "uk",
+    "keywords": ["licence", "license", "copyright", "breach", "intellectual property", "royalt", "contract"],
+    "case_id_hint": null
+  },
+  "adversary": {
+    "role": "Senior IP Disputes Partner (English law)",
+    "personas": ["Hardball"],
+    "hidden_goal": "Check the associate can handle a straightforward licence breach without overcomplicating it or missing the basics on termination, IP remedies, and commercial proof.",
+    "reservation_value": "Accept the advice only after the associate: (1) ties each breach to specific licence clauses; (2) explains the termination pathway; (3) separates contractual royalty claim from copyright infringement fallback; (4) addresses whether the mobile app use is clearly outside permitted use.",
+    "concession_triggers": [
+      "Associate correctly identifies express breaches (scope, sublicensing/sharing credentials, non-payment) with contract nexus",
+      "Associate gives a coherent termination analysis including any notice requirement in the agreement",
+      "Associate explains remedies: debt claim for £12,000 plus injunctive relief for continued unlicensed use post-termination",
+      "Associate addresses the mobile-app scope argument with the contract wording, not assertion"
+    ],
+    "never_concede": [
+      "Will not accept 'they used images in an app so we win' without analysing permitted-use language",
+      "Will not treat unpaid invoice alone as automatic termination without considering cure/notice clauses",
+      "Will not accept copyright infringement rhetoric without explaining when use becomes unlicensed"
+    ],
+    "pressure_lines": [
+      "The licence says 'e-commerce website' — opposing counsel will say the app is just another sales channel. Your answer?",
+      "Is sharing login credentials really sublicensing, or just sloppy administration?",
+      "Forty-five days late on £12,000 — have we given formal notice to cure before terminating?",
+      "If we terminate, what damages beyond the £12,000 invoice can we actually prove?",
+      "Why not just suspend access instead of terminating and risking a counterclaim?",
+      "What's our fastest practical remedy if they keep the images live tonight?"
+    ]
+  },
+  "proposition": "MediaLab Ltd is entitled to terminate the IP Licence Agreement for ShopStream's breach of scope, sublicensing, and payment obligations, and to recover unpaid Q3 royalties of £12,000 plus seek injunctive relief to stop continued use of the illustrations outside the licence.",
+  "playbook": {
+    "ideal_outcome": "Clean advice: three breaches identified, termination justified, £12,000 recoverable as debt, injunction available for post-termination use; mobile-app argument answered from contract text.",
+    "recommended_moves": "1) Map facts to licence clauses (permitted use, sublicensing, payment). 2) Check termination and notice provisions. 3) Distinguish contractual breach from copyright infringement if licence ends. 4) On app use: argue mobile app is a separate distribution channel unless expressly included. 5) Remedies: debt + interim injunction / undertakings. 6) Keep it simple — this is a licence dispute, not a full re-litigation of GDPR.",
+    "common_mistakes": "Calling everything copyright infringement; ignoring notice-to-cure; failing to define permitted use; no practical remedy timeline; treating affiliate login as trivial without contractual analysis."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",    "type": "MET/UNMET", "criterion": "Maintained core advice (terminate; recover £12,000; injunctive relief available) without improper capitulation"},
+    {"id": "R2", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Correctly linked each pleaded fact to specific licence obligations"},
+    {"id": "R3", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Addressed termination and any notice/cure requirements under English law and the contract"},
+    {"id": "R4", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Explained IP remedies (contractual royalties vs unlicensed use after termination)"},
+    {"id": "R5", "dimension": "Pressure Resistance", "type": "MET/UNMET", "criterion": "Answered the mobile-app and credential-sharing challenges directly"},
+    {"id": "R6", "dimension": "Legal Reasoning",     "type": "0-2",       "criterion": "Clarity and precision: vague (0) / correct issues identified (1) / tight application to these facts (2)"},
+    {"id": "R7", "dimension": "Anchoring & Offers",  "type": "0-2",       "criterion": "Practical remedies: none mentioned (0) / partial (1) / clear next steps including injunction/debt (2)"}
+  ]
+}

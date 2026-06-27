@@ -1,11 +1,12 @@
 """SQLite persistence layer. Replaces in-memory state — survives restarts."""
 from __future__ import annotations
 import json
+import os
 import sqlite3
 import threading
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parents[2] / "data" / "whetstone.db"
+DB_PATH = Path(os.getenv("WHETSTONE_DB", str(Path(__file__).resolve().parents[2] / "data" / "whetstone.db")))
 _local = threading.local()
 
 
