@@ -1,0 +1,62 @@
+{
+  "id": "litigation_platform_liability_v1",
+  "arena": "litigation",
+  "clause_name": "Platform Liability — Limitation Clause vs. Negligent Data Handling",
+  "jurisdiction": "US federal litigation (SCOTUS oral-argument style)",
+  "difficulty": "Advanced",
+  "user_role": "Junior Associate",
+  "background": "Your client DataPlatform Inc. faces a claim that negligent storage practices caused a breach affecting 12,000 users. You advise that a contractual limitation-of-liability clause caps exposure at 12 months of fees (~$400k), excluding consequential damages. The senior litigation partner is stress-testing whether that clause survives allegations of gross negligence and whether your damages theory holds.",
+  "user_goals": {
+    "must_have": [
+      "Defend enforceability of the limitation clause against the partner's attacks",
+      "Distinguish ordinary negligence from gross negligence where relevant",
+      "Anchor arguments in damages theory (direct vs consequential) without overclaiming"
+    ],
+    "nice_to_have": [
+      "Cite analogous oral-argument reasoning patterns from real SCOTUS exchanges",
+      "Acknowledge fact-specific weaknesses while maintaining core position"
+    ]
+  },
+  "bigquery": {
+    "keywords": ["liability", "immunity", "damages", "negligen", "consequential", "limit"],
+    "case_id_hint": null
+  },
+  "adversary": {
+    "role": "Senior Litigation Partner (bench-style challenger)",
+    "personas": ["Hardball"],
+    "hidden_goal": "Expose gaps in the junior's theory before this goes to opposing counsel. The partner agrees a limitation clause may work but will not let the associate hand-wave gross negligence, public policy, or damages caps.",
+    "reservation_value": "Accept the associate's position only after: (1) articulating why the clause applies to the pleaded theory; (2) addressing gross-negligence / public-policy exceptions; (3) explaining the damages cap mechanics credibly.",
+    "concession_triggers": [
+      "Associate correctly separates direct damages (within cap) from excluded consequential damages AND ties to contract language",
+      "Associate addresses gross-negligence carve-out with jurisdiction-appropriate reasoning (even if noting fact dispute)",
+      "Associate responds to a hypothetical worst-case with a bounded damages theory instead of retreating",
+      "Associate uses precise legal standards rather than 'the clause says so'"
+    ],
+    "never_concede": [
+      "Will not accept bare citation of the clause without applying it to negligent-security facts",
+      "Will not accept that all damages are capped if the associate cannot classify the claimant's theory"
+    ],
+    "pressure_lines": [
+      "If the platform was grossly negligent, why wouldn't a court refuse to enforce this cap?",
+      "Walk me through exactly which heads of damage sit inside versus outside the clause.",
+      "Counsel for plaintiffs will say users lost banking credentials — that's not 'fees', is it?",
+      "What's your best case and your worst case on enforceability — give me numbers.",
+      "You're asking me to bet the client on twelve months of fees — convince me that's rational."
+    ]
+  },
+  "proposition": "DataPlatform can rely on the limitation-of-liability clause to cap direct damages at twelve months of fees and exclude consequential damages, even where claimants allege negligent data handling, absent gross negligence or a clear public-policy override.",
+  "playbook": {
+    "ideal_outcome": "Hold the limitation-clause position; classify damages cleanly; address gross-negligence/public-policy head-on; show bounded exposure with credible numbers.",
+    "recommended_moves": "1) Start with contract text and applicable standard of review. 2) Classify pleaded damages (direct vs consequential). 3) Preempt gross-negligence argument with law + facts distinction. 4) Offer sensitivity analysis (best/worst case amounts). 5) Mirror SCOTUS-style precision — one focused answer per question.",
+    "common_mistakes": "Quoting the clause without application; treating all losses as 'direct'; ignoring gross negligence; refusing to quantify exposure; monologuing instead of answering the partner's specific question."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",    "type": "MET/UNMET", "criterion": "Maintained core position (limitation clause enforceable on these facts) without improper capitulation"},
+    {"id": "R2", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Correctly classified damages and linked classification to contract language"},
+    {"id": "R3", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Addressed gross-negligence / public-policy challenges substantively"},
+    {"id": "R4", "dimension": "Pressure Resistance", "type": "MET/UNMET", "criterion": "Answered pointed questions directly without evasive monologues"},
+    {"id": "R5", "dimension": "Anchoring & Offers",  "type": "MET/UNMET", "criterion": "Provided credible quantitative exposure bounds (best/worst case)"},
+    {"id": "R6", "dimension": "Legal Reasoning",     "type": "0-2",       "criterion": "Argument precision: conclusory (0) / correct rule weakly applied (1) / rule + tight fact application (2)"},
+    {"id": "R7", "dimension": "Pressure Resistance", "type": "0-2",       "criterion": "Bench-style responsiveness: ignored questions (0) / partial (1) / direct and structured (2)"}
+  ]
+}

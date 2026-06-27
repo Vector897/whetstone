@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from . import config, state, db
 from .engines import adversary, scoring, redteam, desensitize
-from .data import cellar, edgar
+from .data import cellar, edgar, bigquery_litigation
 
 # ── App setup ─────────────────────────────────────────────────────────────────
 
@@ -52,7 +52,8 @@ def index():
 def health():
     return {
         "ok": True,
-        "key_configured": bool(config.OPENROUTER_API_KEY),
+        "key_configured": bool(config.GEMINI_API_KEY),
+        "provider": "gemini",
         "corpus_size": db.corpus_count(),
     }
 
@@ -68,7 +69,7 @@ def list_scenarios():
             "user_role": d.get("user_role"), "user_goals": d.get("user_goals"),
             "jurisdiction": d.get("jurisdiction"),
         })
-    return sorted(out, key=lambda x: {"negotiation_table": 0, "hot_seat": 1, "difficult_client": 2}.get(x.get("arena",""), 9))
+    return sorted(out, key=lambda x: {"negotiation_table": 0, "litigation": 1, "hot_seat": 2, "difficult_client": 3}.get(x.get("arena",""), 9))
 
 
 # ── Session ───────────────────────────────────────────────────────────────────
@@ -82,8 +83,12 @@ class StartReq(BaseModel):
 def start_session(req: StartReq):
     sc = load_scenario(req.scenario_id)
     s = state.new_session(req.scenario_id, sc, req.lawyer_id)
+    bq_context = None
+    if sc.get("arena") == "litigation":
+        bq_context = bigquery_litigation.get_litigation_context(sc, s["id"])
+        s["bq_context"] = bq_context
     state.save(s)
-    return {
+    payload = {
         "session_id": s["id"],
         "scenario": {
             "id": sc["id"], "arena": sc.get("arena"),
@@ -92,6 +97,9 @@ def start_session(req: StartReq):
             "jurisdiction": sc.get("jurisdiction"),
         },
     }
+    if bq_context:
+        payload["bq_context"] = bq_context
+    return payload
 
 
 class TurnReq(BaseModel):
@@ -109,7 +117,12 @@ def turn(req: TurnReq):
         raise HTTPException(404, "Session not found")
     if s["finished"]:
         raise HTTPException(400, "Session already finished — start a new one")
-    result = adversary.respond(s, req.message)
+    try:
+        result = adversary.respond(s, req.message)
+    except RuntimeError as exc:
+        raise HTTPException(502, f"LLM error: {exc}") from exc
+    except ValueError as exc:
+        raise HTTPException(502, f"LLM response error: {exc}") from exc
     state.save(s)
     return result
 
@@ -241,3 +254,11 @@ def cellar_get(key: str):
 @app.get("/api/cellar/scenario/{scenario_id}")
 def cellar_for_scenario(scenario_id: str):
     return cellar.get_scenario_laws(scenario_id)
+
+
+@app.get("/api/bigquery/litigation/{scenario_id}")
+def bq_litigation_for_scenario(scenario_id: str):
+    sc = load_scenario(scenario_id)
+    if sc.get("arena") != "litigation":
+        raise HTTPException(400, "Scenario is not a litigation arena")
+    return bigquery_litigation.get_litigation_context(sc)

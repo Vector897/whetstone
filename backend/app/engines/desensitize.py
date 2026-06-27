@@ -6,15 +6,28 @@ Returns spans for HITL review by senior lawyer.
 from __future__ import annotations
 import re
 
+# Presidio entity → display placeholder (matches regex fallback style)
+_LABEL_MAP = {
+    "EMAIL_ADDRESS": "EMAIL",
+    "PHONE_NUMBER": "PHONE",
+    "IBAN_CODE": "ACCOUNT",
+    "CREDIT_CARD": "CARD",
+    "IP_ADDRESS": "IP",
+    "DATE_TIME": "DATE",
+    "US_SSN": "SSN",
+    "UK_NHS": "NHS",
+    "PERSON": "NAME",
+    "LOCATION": "ADDRESS",
+    "ORGANIZATION": "PARTY",
+}
+
 # ── Presidio ─────────────────────────────────────────────────────────────────
 
 def _presidio_redact(text: str) -> dict | None:
     try:
         from presidio_analyzer import AnalyzerEngine  # type: ignore
-        from presidio_anonymizer import AnonymizerEngine  # type: ignore
 
-        analyzer  = AnalyzerEngine()
-        anonymizer = AnonymizerEngine()
+        analyzer = AnalyzerEngine()
 
         entities = [
             "PERSON", "EMAIL_ADDRESS", "PHONE_NUMBER", "CREDIT_CARD",
@@ -22,22 +35,26 @@ def _presidio_redact(text: str) -> dict | None:
             "DATE_TIME", "US_SSN", "UK_NHS",
         ]
         results = analyzer.analyze(text=text, entities=entities, language="en")
-        anonymized = anonymizer.anonymize(text=text, analyzer_results=results)
 
         spans = []
         for r in sorted(results, key=lambda x: x.start):
+            label = r.entity_type
+            placeholder = f"[{_LABEL_MAP.get(label, label)}]"
             spans.append({
-                "label":       r.entity_type,
+                "label":       label,
                 "original":    text[r.start:r.end],
-                "placeholder": f"[{r.entity_type}]",
+                "placeholder": placeholder,
                 "start":       r.start,
                 "end":         r.end,
                 "score":       round(r.score, 2),
                 "approved":    True,
                 "engine":      "presidio",
             })
+        redacted = text
+        for s in sorted(spans, key=lambda x: -x["start"]):
+            redacted = redacted[: s["start"]] + s["placeholder"] + redacted[s["end"] :]
         return {
-            "redacted": anonymized.text, "spans": spans,
+            "redacted": redacted, "spans": spans,
             "count": len(spans), "needs_review": len(spans) > 0,
             "engine": "presidio",
         }
