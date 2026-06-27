@@ -1,0 +1,39 @@
+# === Whetstone .gitignore ===
+
+# rules.txt §2: 所有文档不入库
+*.md
+*.txt
+*.pdf
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# node / frontend
+node_modules/
+dist/
+build/
+.vite/
+*.local
+
+# data caches (大文件/数据集不入库)
+data/raw/
+data/cache/
+*.parquet
+*.sqlite
+*.db
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

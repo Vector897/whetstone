@@ -1,0 +1,166 @@
+"""SQLite persistence layer. Replaces in-memory state — survives restarts."""
+from __future__ import annotations
+import json
+import sqlite3
+import threading
+from pathlib import Path
+
+DB_PATH = Path(__file__).resolve().parents[2] / "data" / "whetstone.db"
+_local = threading.local()
+
+
+def _conn() -> sqlite3.Connection:
+    if not hasattr(_local, "conn"):
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _local.conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
+        _local.conn.row_factory = sqlite3.Row
+        _local.conn.execute("PRAGMA journal_mode=WAL")
+    return _local.conn
+
+
+def init() -> None:
+    _conn().executescript("""
+    CREATE TABLE IF NOT EXISTS sessions (
+        id          TEXT PRIMARY KEY,
+        scenario_id TEXT NOT NULL,
+        lawyer_id   TEXT NOT NULL,
+        created_at  TEXT DEFAULT (datetime('now')),
+        finished    INTEGER DEFAULT 0,
+        turn        INTEGER DEFAULT 0,
+        transcript  TEXT DEFAULT '[]',
+        score       TEXT DEFAULT NULL
+    );
+    CREATE TABLE IF NOT EXISTS progress (
+        lawyer_id   TEXT NOT NULL,
+        dimension   TEXT NOT NULL,
+        score       INTEGER DEFAULT 0,
+        max_score   INTEGER DEFAULT 0,
+        history     TEXT DEFAULT '[]',
+        PRIMARY KEY (lawyer_id, dimension)
+    );
+    CREATE TABLE IF NOT EXISTS coach_notes (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        lawyer_id    TEXT NOT NULL,
+        note         TEXT DEFAULT '',
+        task         TEXT DEFAULT '',
+        style_prompt TEXT DEFAULT '',
+        created_at   TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS corpus (
+        id          TEXT PRIMARY KEY,
+        source      TEXT NOT NULL,
+        clause_type TEXT NOT NULL,
+        text        TEXT NOT NULL,
+        metadata    TEXT DEFAULT '{}'
+    );
+    """)
+
+
+# ── Sessions ──────────────────────────────────────────────────────────────────
+
+def session_create(sid: str, scenario_id: str, lawyer_id: str) -> None:
+    _conn().execute(
+        "INSERT OR REPLACE INTO sessions (id, scenario_id, lawyer_id) VALUES (?,?,?)",
+        (sid, scenario_id, lawyer_id))
+    _conn().commit()
+
+
+def session_get(sid: str) -> dict | None:
+    row = _conn().execute("SELECT * FROM sessions WHERE id=?", (sid,)).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    d["transcript"] = json.loads(d["transcript"] or "[]")
+    d["score"] = json.loads(d["score"]) if d["score"] else None
+    d["finished"] = bool(d["finished"])
+    return d
+
+
+def session_update(sid: str, transcript: list, turn: int,
+                   finished: bool = False, score: dict | None = None) -> None:
+    _conn().execute(
+        "UPDATE sessions SET transcript=?, turn=?, finished=?, score=? WHERE id=?",
+        (json.dumps(transcript), turn, int(finished),
+         json.dumps(score) if score else None, sid))
+    _conn().commit()
+
+
+# ── Progress ──────────────────────────────────────────────────────────────────
+
+DIMENSIONS = ["Position Defense", "Concession Strategy", "Anchoring & Offers",
+              "Pressure Resistance", "Legal Reasoning"]
+
+
+def progress_add(lawyer_id: str, dim_scores: dict) -> dict:
+    for dim, v in dim_scores.items():
+        if dim not in DIMENSIONS:
+            continue
+        row = _conn().execute(
+            "SELECT score, max_score, history FROM progress WHERE lawyer_id=? AND dimension=?",
+            (lawyer_id, dim)).fetchone()
+        if row:
+            hist = json.loads(row["history"])
+            hist.append(v.get("score", 0))
+            _conn().execute(
+                "UPDATE progress SET score=score+?, max_score=max_score+?, history=? "
+                "WHERE lawyer_id=? AND dimension=?",
+                (v.get("score", 0), v.get("max", 0), json.dumps(hist), lawyer_id, dim))
+        else:
+            _conn().execute(
+                "INSERT INTO progress (lawyer_id, dimension, score, max_score, history) "
+                "VALUES (?,?,?,?,?)",
+                (lawyer_id, dim, v.get("score", 0), v.get("max", 0),
+                 json.dumps([v.get("score", 0)])))
+    _conn().commit()
+    return progress_get(lawyer_id)
+
+
+def progress_get(lawyer_id: str) -> dict:
+    rows = _conn().execute(
+        "SELECT dimension, score, max_score, history FROM progress WHERE lawyer_id=?",
+        (lawyer_id,)).fetchall()
+    out = {d: {"score": 0, "max": 0, "history": []} for d in DIMENSIONS}
+    for r in rows:
+        out[r["dimension"]] = {
+            "score": r["score"], "max": r["max_score"],
+            "history": json.loads(r["history"])}
+    return out
+
+
+# ── Coach Notes ───────────────────────────────────────────────────────────────
+
+def note_add(lawyer_id: str, note: str, task: str, style_prompt: str) -> None:
+    _conn().execute(
+        "INSERT INTO coach_notes (lawyer_id, note, task, style_prompt) VALUES (?,?,?,?)",
+        (lawyer_id, note, task, style_prompt))
+    _conn().commit()
+
+
+def notes_get(lawyer_id: str) -> list:
+    rows = _conn().execute(
+        "SELECT note, task, style_prompt, created_at FROM coach_notes "
+        "WHERE lawyer_id=? ORDER BY created_at DESC LIMIT 50", (lawyer_id,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+# ── Corpus ────────────────────────────────────────────────────────────────────
+
+def corpus_insert(cid: str, source: str, clause_type: str, text: str,
+                  metadata: dict | None = None) -> None:
+    _conn().execute(
+        "INSERT OR REPLACE INTO corpus (id, source, clause_type, text, metadata) "
+        "VALUES (?,?,?,?,?)",
+        (cid, source, clause_type, text, json.dumps(metadata or {})))
+    _conn().commit()
+
+
+def corpus_search(clause_type: str, limit: int = 10) -> list:
+    rows = _conn().execute(
+        "SELECT id, source, clause_type, text, metadata FROM corpus "
+        "WHERE clause_type LIKE ? LIMIT ?",
+        (f"%{clause_type}%", limit)).fetchall()
+    return [{**dict(r), "metadata": json.loads(r["metadata"])} for r in rows]
+
+
+def corpus_count() -> int:
+    return _conn().execute("SELECT COUNT(*) FROM corpus").fetchone()[0]

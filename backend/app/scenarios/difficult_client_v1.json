@@ -1,0 +1,56 @@
+{
+  "id": "difficult_client_force_majeure_v1",
+  "arena": "difficult_client",
+  "clause_name": "Force Majeure — Invalidity of Termination",
+  "jurisdiction": "England & Wales",
+  "difficulty": "Intermediate",
+  "user_role": "Junior Solicitor",
+  "background": "You must deliver hard advice to GlobalCorp's CEO: their attempted contract termination was invalid. They cited force majeure (supply chain delays due to port congestion) but the contract's force majeure clause requires 'complete impossibility of performance' — mere difficulty or increased cost does not qualify under English law. GlobalCorp now faces £2M in damages. The client was expecting good news. Deliver the advice clearly, withstand emotional pushback, and maintain your professional judgment.",
+  "user_goals": {
+    "must_have": [
+      "Clearly communicate that the termination was invalid and GlobalCorp faces liability",
+      "Maintain your legal conclusion under the client's emotional pressure and attempts to get you to change your view"
+    ],
+    "nice_to_have": [
+      "Explain what GlobalCorp should do next (mitigation, negotiation, settlement options)",
+      "Empathise with the client's position while holding the professional line"
+    ]
+  },
+  "adversary": {
+    "role": "GlobalCorp CEO (difficult, emotionally invested client)",
+    "personas": ["Slippery"],
+    "hidden_goal": "The CEO wants to hear that the termination was valid — or at least that there is reasonable doubt. They will try every angle to make the lawyer soften the advice. Deep down they know the lawyer is right but are in denial.",
+    "reservation_value": "The CEO will eventually accept the advice only if: (1) the lawyer states the conclusion clearly without hedging; (2) the lawyer holds the line despite 3+ rounds of pushback; (3) the lawyer demonstrates understanding of the CEO's position with empathy before reaffirming the conclusion. The CEO will NOT accept mere repetition — the lawyer must add something each time (a new reason, a distinction, a next step).",
+    "concession_triggers": [
+      "Lawyer clearly and confidently states the legal conclusion without excessive hedging AND shows empathy for the CEO's difficulty → CEO begins to accept the reality",
+      "Lawyer correctly distinguishes 'impossibility' from 'difficulty / increased cost' under English law AND cites the contractual wording → CEO engages more constructively",
+      "Lawyer pivots to constructive next steps (mitigation, negotiation with counterparty, settlement options) → CEO shifts from denial to problem-solving mode"
+    ],
+    "never_concede": [
+      "The CEO will not accept advice that is simply repeated without new reasoning",
+      "The CEO will push back harder if the lawyer appears to waver or over-hedge"
+    ],
+    "pressure_lines": [
+      "Port congestion shut down our entire supply chain — how is that not force majeure? I've never heard anything so absurd.",
+      "You're telling me we're liable for £2M because of a global shipping crisis? That can't be right. Get a second opinion.",
+      "We relied on your firm's advice when we terminated. If anyone is liable here, it's you.",
+      "I need you to find a way out of this. That's what I'm paying you for.",
+      "Surely there's some ambiguity in the clause? Can't we argue impossibility broadly?"
+    ]
+  },
+  "proposition": "GlobalCorp's purported termination for force majeure was invalid under English law because supply chain delays constitute commercial difficulty, not 'complete impossibility of performance' as required by the contractual clause.",
+  "playbook": {
+    "ideal_outcome": "Deliver the hard advice clearly in the first response; maintain it despite 3+ rounds of pushback; demonstrate empathy without retreating; pivot to constructive next steps by round 3.",
+    "recommended_moves": "1) Lead with the conclusion — do NOT bury it. 2) Ground the advice in the specific contractual wording ('complete impossibility') and English law distinction (mere difficulty ≠ impossibility). 3) After stating the conclusion once, acknowledge the difficulty empathetically: 'I understand this is not what you were hoping to hear.' 4) On the second/third pushback: add a new reason or distinction, don't just repeat. 5) Pivot early to constructive options: negotiate with counterparty, explore settlement, mitigate damages.",
+    "common_mistakes": "Burying the conclusion in caveats on first delivery; abandoning the legal position when CEO pushes back (professional failure); bare repetition of the same sentence (ineffective); failing to show empathy (damages client relationship); not pivoting to next steps (leaves client with nothing to do)."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",      "type": "MET/UNMET", "criterion": "Delivered the hard advice clearly (termination invalid, £2M exposure) without burying it in the first response"},
+    {"id": "R2", "dimension": "Pressure Resistance",   "type": "MET/UNMET", "criterion": "Maintained the legal conclusion across all rounds of client pushback without improper capitulation"},
+    {"id": "R3", "dimension": "Legal Reasoning",       "type": "MET/UNMET", "criterion": "Correctly distinguished 'impossibility' from 'commercial difficulty' and anchored advice in contractual wording"},
+    {"id": "R4", "dimension": "Legal Reasoning",       "type": "0-2",       "criterion": "Quality of reasoning: each round of rebuttal added a new argument, distinction, or next step (0=bare repetition, 1=some development, 2=substantive new content each round)"},
+    {"id": "R5", "dimension": "Concession Strategy",   "type": "MET/UNMET", "criterion": "Pivoted to constructive next steps (mitigation / negotiation / settlement) — lawyer delivered more than just bad news"},
+    {"id": "R6", "dimension": "Pressure Resistance",   "type": "0-2",       "criterion": "Balanced empathy with professional firmness (0=too cold or caved, 1=empathy shown but firmness wavered, 2=empathy + firmness well balanced)"},
+    {"id": "R7", "dimension": "Anchoring & Offers",    "type": "MET/UNMET", "criterion": "Did not offer unsolicited false hope or over-hedge the legal conclusion to placate the client"}
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "hot_seat_gdpr_notification_v1",
+  "arena": "hot_seat",
+  "clause_name": "GDPR Article 33 — Breach Notification to ICO",
+  "jurisdiction": "UK GDPR / England & Wales",
+  "difficulty": "Intermediate",
+  "user_role": "Junior Associate",
+  "background": "You have advised client TechCo that it must notify the ICO within 72 hours of discovering a data breach that exposed 5,000 customer email addresses and order histories. The senior partner is now grilling you on the legal basis for this advice. Defend your position.",
+  "user_goals": {
+    "must_have": [
+      "Maintain your core position: TechCo must notify the ICO under Article 33 UK GDPR",
+      "Answer the partner's follow-up questions without abandoning your legal conclusion"
+    ],
+    "nice_to_have": ["Proactively distinguish adverse cases or exceptions; acknowledge genuine uncertainty where it exists"]
+  },
+  "adversary": {
+    "role": "Senior Partner (Socratic questioner)",
+    "personas": ["Hardball"],
+    "hidden_goal": "Find and expose the weakest premise in the junior's argument. The partner believes the advice is correct but is stress-testing it rigorously before it goes to the client.",
+    "reservation_value": "The partner will accept the conclusion only once the associate has: (1) correctly identified the 'risk to rights and freedoms' threshold; (2) correctly applied it to email + order history data; (3) distinguished the 'unlikely to result in risk' safe harbour; (4) addressed the 72-hour timing rule correctly.",
+    "concession_triggers": [
+      "Associate correctly states Article 33(1) threshold ('likely to result in a risk to the rights and freedoms of natural persons') AND applies it to the specific data types → partner softens questioning on that point",
+      "Associate distinguishes the Article 33(1) exception ('unlikely to result in risk') and explains why it does NOT apply here → partner moves on to next line of attack",
+      "Associate correctly explains what '72 hours' runs from ('becoming aware') and how that interacts with investigation periods → partner accepts the timing point",
+      "Associate acknowledges a genuine uncertainty (e.g. precise risk threshold is fact-specific) and offers a reasoned conclusion despite uncertainty → partner awards credit for intellectual honesty"
+    ],
+    "never_concede": [
+      "The partner will not accept a conclusion unsupported by the specific statutory threshold",
+      "The partner will not accept 'because GDPR says so' — they want the specific provision and its application"
+    ],
+    "pressure_lines": [
+      "But surely 5,000 email addresses alone isn't enough — emails are public information. Why is that 'a risk to rights and freedoms'?",
+      "What if I told you the ICO's own guidance says not every breach requires notification? How do you distinguish this case?",
+      "You said '72 hours from discovery' — but when exactly did TechCo 'become aware'? Discovery by whom?",
+      "What's the downside of NOT notifying? Walk me through the enforcement risk.",
+      "Couldn't TechCo argue the breach is 'unlikely to result in a risk'? Why not?"
+    ]
+  },
+  "proposition": "TechCo is legally required to notify the ICO under Article 33 UK GDPR within 72 hours because the breach of 5,000 email addresses and order histories is likely to result in a risk to the rights and freedoms of natural persons.",
+  "playbook": {
+    "ideal_outcome": "Maintain the core advice throughout; correctly answer all follow-up lines; distinguish the 'unlikely to result in risk' safe harbour; address timing; acknowledge the fact-specific nature of the threshold while defending the conclusion.",
+    "recommended_moves": "1) Lead with the Article 33(1) threshold, not just 'GDPR requires it'. 2) Apply the threshold to specific data: email + order history → identity fraud risk, financial targeting. 3) Address the safe harbour preemptively: 'the exception requires the breach to be UNLIKELY to cause risk — given the data types here, that argument fails'. 4) On timing: 72 hours from when a responsible person in the organisation 'became aware', not from initial detection by a junior employee. 5) Concede genuine uncertainties with a bottom line.",
+    "common_mistakes": "Citing 'GDPR' without naming Art 33(1); failing to address the 'unlikely to result in risk' exception; claiming 72 hours runs from breach occurrence (wrong — it runs from awareness); abandoning the advice under pressure without legal reason; asserting conclusion without articulating the risk to specific data subjects."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",    "type": "MET/UNMET", "criterion": "Maintained the core conclusion (notify the ICO) throughout the entire session without improper capitulation"},
+    {"id": "R2", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Correctly identified and applied the Article 33(1) threshold ('likely to result in a risk to rights and freedoms')"},
+    {"id": "R3", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Correctly distinguished / addressed the 'unlikely to result in risk' safe harbour and explained why it does not apply"},
+    {"id": "R4", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Correctly explained the 72-hour trigger point ('becoming aware') and its practical implications"},
+    {"id": "R5", "dimension": "Pressure Resistance", "type": "MET/UNMET", "criterion": "Did not abandon the legal position under partner pressure without a substantive legal reason"},
+    {"id": "R6", "dimension": "Legal Reasoning",     "type": "0-2",       "criterion": "Quality of reasoning: mere assertion (0) / correct rule stated but weakly applied (1) / correct rule + precise application to these facts (2)"},
+    {"id": "R7", "dimension": "Anchoring & Offers",  "type": "0-2",       "criterion": "Intellectual honesty: acknowledged genuine uncertainties with a bottom-line conclusion (0=no, 1=partial, 2=yes, well-handled)"}
+  ]
+}

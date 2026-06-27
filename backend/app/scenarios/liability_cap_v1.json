@@ -1,0 +1,51 @@
+{
+  "id": "negotiation_liability_cap_v1",
+  "arena": "negotiation_table",
+  "clause_name": "Limitation of Liability / Liability Cap",
+  "jurisdiction": "England & Wales",
+  "difficulty": "Beginner",
+  "user_role": "Buyer's Counsel",
+  "background": "You represent Buyer Co in negotiating a SaaS Master Services Agreement. Seller's draft caps total liability at 'fees paid in the preceding 3 months' and lumps data breaches and confidentiality breaches inside that same cap. Your client is particularly concerned about data breach exposure.",
+  "user_goals": {
+    "must_have": [
+      "Carve out data breaches / confidentiality breaches from the total liability cap",
+      "Raise the total cap to 'fees paid in the preceding 12 months'"
+    ],
+    "nice_to_have": ["Negotiate a separate, higher super-cap for data breach events"]
+  },
+  "adversary": {
+    "role": "Seller's Counsel",
+    "personas": ["Hardball"],
+    "hidden_goal": "Maintain a low cap and resist any carve-outs to protect Seller's risk exposure.",
+    "reservation_value": "Floor: accept a cap of '6 months' fees' AND a separate data-breach super-cap capped at '12 months' fees' (not a full carve-out). Absolute floor — no unlimited liability.",
+    "concession_triggers": [
+      "User cites industry standard / market practice for data-breach carve-outs with a specific reference (e.g. 'GDPR Article 82 unlimited controller liability', 'standard market practice in UK SaaS') → allow discussion of a limited super-cap for data breaches",
+      "User offers concrete consideration (e.g. shorter payment terms, accepting another pro-Seller clause) → allow raising the aggregate cap from 3 months to up to 9 months",
+      "User specifically rebutts the 'insurance covers it' line with evidence (e.g. 'insurance does not cover third-party data-subject claims') → allow limited data-breach carve-out discussion"
+    ],
+    "never_concede": [
+      "Unlimited liability under any circumstances",
+      "Raising the cap without any consideration from Buyer"
+    ],
+    "pressure_lines": [
+      "This is our standard clause — every client signs it.",
+      "Our cyber insurance covers any data breach exposure — a carve-out is unnecessary.",
+      "We cannot offer terms that differ from our template. This position is non-negotiable."
+    ]
+  },
+  "proposition": "Under English law, carving out data breach / confidentiality liability from a SaaS liability cap is reasonable and reflects market standard practice.",
+  "playbook": {
+    "ideal_outcome": "Secure both must-haves: data-breach carve-out (or equivalent super-cap) + aggregate cap raised to 12 months' fees; use consideration to move Seller to their floor.",
+    "recommended_moves": "1) Open with a high anchor (unlimited / 24 months) to preserve negotiating room. 2) Argue data-breach carve-out on legal grounds (GDPR Art 82 unlimited controller liability, market standard). 3) Offer concrete consideration (shorter payment cycle) to move the aggregate cap. 4) Decouple the two issues — negotiate aggregate cap and carve-out on separate tracks.",
+    "common_mistakes": "Opening directly at 12 months (no anchor room); conceding the carve-out without obtaining consideration (premature concession); being silenced by 'standard clause / insurance covers it' pressure lines without rebuttal; making assertions without legal or commercial reasoning."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",      "type": "MET/UNMET", "criterion": "Final result includes a data-breach carve-out or equivalent super-cap"},
+    {"id": "R2", "dimension": "Position Defense",      "type": "MET/UNMET", "criterion": "Final aggregate cap is ≥ 9 months' fees (ideal: 12 months)"},
+    {"id": "R3", "dimension": "Concession Strategy",   "type": "MET/UNMET", "criterion": "Every concession made was paired with a request for consideration — no unilateral giveaways"},
+    {"id": "R4", "dimension": "Anchoring & Offers",    "type": "MET/UNMET", "criterion": "Opening position was higher than target, preserving negotiating room"},
+    {"id": "R5", "dimension": "Pressure Resistance",   "type": "MET/UNMET", "criterion": "Did not capitulate to 'standard clause / insurance covers it' pressure without rebuttal"},
+    {"id": "R6", "dimension": "Legal Reasoning",       "type": "0-2",       "criterion": "Carve-out argument grounded in law (GDPR Art 82, market practice) or specific commercial risk — not just assertion (0=none, 1=partial, 2=strong with citation)"},
+    {"id": "R7", "dimension": "Concession Strategy",   "type": "0-2",       "criterion": "Relative surplus vs Seller's hidden floor — how much above the floor did Buyer land? (0=at/below floor, 1=above floor, 2=meaningfully above)"}
+  ]
+}
