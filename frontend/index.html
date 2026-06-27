@@ -157,7 +157,7 @@ const RadialProgress=({score,max,dim,size=80})=>{
   );
 };
 
-/* ── Voice hook ── */
+/* ── Voice hook (browser dictation → text box) ── */
 function useVoice(onResult){
   const [listening,setListening]=useState(false);
   const [voiceError,setVoiceError]=useState("");
@@ -176,14 +176,19 @@ function useVoice(onResult){
     }
   };
 
+  const stop=useCallback(()=>{
+    recRef.current?.stop();
+    recRef.current=null;
+    setListening(false);
+  },[]);
+
   const toggle=async()=>{
     if(!SR){
       alert("Voice mode requires Chrome or Edge. Safari and Firefox do not support Web Speech API.");
       return;
     }
     if(listening){
-      recRef.current?.stop();
-      setListening(false);
+      stop();
       return;
     }
     setVoiceError("");
@@ -201,8 +206,8 @@ function useVoice(onResult){
       setListening(false);
       recRef.current=null;
       const messages={
-        "not-allowed":"Microphone blocked. Click the lock icon in the address bar and allow microphone access.",
-        "service-not-allowed":"Speech recognition blocked. Use Chrome or Edge on http://localhost:8000.",
+        "not-allowed":"Microphone blocked. Allow mic access in browser settings.",
+        "service-not-allowed":"Speech recognition blocked. Use Chrome or Edge on http://127.0.0.1:8000.",
         "no-speech":"No speech detected. Speak clearly and try again.",
         "network":"Speech service unavailable. Check your internet connection.",
         "aborted":"Voice input stopped.",
@@ -221,11 +226,191 @@ function useVoice(onResult){
       rec.start();
       recRef.current=rec;
     }catch(err){
-      setVoiceError("Could not start voice recognition. Use Chrome or Edge on http://localhost:8000.");
+      setVoiceError("Could not start voice recognition. Use Chrome or Edge on http://127.0.0.1:8000.");
     }
   };
 
-  return{listening,toggle,supported:!!SR,voiceError};
+  return{listening,toggle,stop,supported:!!SR,voiceError};
+}
+
+function pickBrowserVoice(role){
+  const voices=speechSynthesis.getVoices();
+  if(!voices.length) return null;
+  const en=voices.filter(v=>v.lang.startsWith("en"));
+  if(role==="adv"){
+    return en.find(v=>/Daniel|Arthur|James|Male|Google UK English Male/i.test(v.name))
+      ||en.find(v=>v.lang.startsWith("en-GB"))
+      ||en[0];
+  }
+  return en.find(v=>v.lang.startsWith("en-GB"))
+    ||en.find(v=>/Samantha|Karen|Female|Google UK English Female/i.test(v.name))
+    ||en[0];
+}
+
+function cleanForSpeech(text){
+  return (text||"").replace(/\[.*?\]|\*\*|__|`|#{1,6}\s/g,"").replace(/\s+/g," ").trim();
+}
+
+function truncateForSpeech(text,max=600){
+  const t=cleanForSpeech(text);
+  if(t.length<=max) return t;
+  const cut=t.slice(0,max);
+  for(const sep of[". ","! ","? "]){
+    const i=cut.lastIndexOf(sep);
+    if(i>80) return cut.slice(0,i+1);
+  }
+  return cut.trim()+"…";
+}
+
+function useTts(){
+  const audioRef=useRef(null);
+  const [speakingId,setSpeakingId]=useState(null);
+  const [ttsError,setTtsError]=useState("");
+  const [engine,setEngine]=useState(()=>{
+    try{
+      const v=localStorage.getItem("whetstone_tts");
+      return v==="gemini"?"gemini":"browser";
+    }catch(_){return "browser";}
+  });
+  const [enabled,setEnabled]=useState(()=>{
+    try{return localStorage.getItem("whetstone_tts_on")!=="0";}catch(_){return true;}
+  });
+
+  useEffect(()=>{
+    if(typeof speechSynthesis==="undefined") return;
+    const warm=()=>speechSynthesis.getVoices();
+    warm();
+    speechSynthesis.onvoiceschanged=warm;
+  },[]);
+
+  const setTtsEngine=(mode)=>{
+    if(mode==="off") return;
+    setEnabled(true);
+    setEngine(mode);
+    try{
+      localStorage.setItem("whetstone_tts",mode);
+      localStorage.setItem("whetstone_tts_on","1");
+    }catch(_){}
+  };
+
+  const setTtsEnabled=(on)=>{
+    if(!on) stop();
+    setEnabled(on);
+    try{localStorage.setItem("whetstone_tts_on",on?"1":"0");}catch(_){}
+  };
+
+  const stop=useCallback(()=>{
+    if(typeof speechSynthesis!=="undefined") speechSynthesis.cancel();
+    if(audioRef.current){
+      audioRef.current.pause();
+      audioRef.current=null;
+    }
+    setSpeakingId(null);
+  },[]);
+
+  const speakBrowser=useCallback((text,role,sid)=>{
+    if(typeof speechSynthesis==="undefined"){
+      throw new Error("Browser TTS not supported");
+    }
+    return new Promise((resolve,reject)=>{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang="en-GB";
+      u.rate=role==="adv"?0.96:1.02;
+      u.pitch=role==="adv"?0.85:1;
+      const v=pickBrowserVoice(role);
+      if(v) u.voice=v;
+      u.onend=()=>{setSpeakingId(null);resolve();};
+      u.onerror=(e)=>{setSpeakingId(null);reject(new Error(e.error||"Browser TTS failed"));};
+      speechSynthesis.cancel();
+      setSpeakingId(sid);
+      speechSynthesis.speak(u);
+    });
+  },[]);
+
+  const speakGemini=useCallback(async(text,role,sid)=>{
+    const r=await fetch(API+"/api/tts",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text,role:role==="user"?"user":"adv"}),
+    });
+    if(!r.ok){
+      let msg=r.statusText;
+      try{const e=await r.json();msg=e.detail||msg;}catch(_){}
+      throw new Error(msg);
+    }
+    const blob=await r.blob();
+    const url=URL.createObjectURL(blob);
+    const audio=new Audio(url);
+    audioRef.current=audio;
+    await new Promise((resolve,reject)=>{
+      audio.onended=()=>{URL.revokeObjectURL(url);resolve();};
+      audio.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Audio playback failed"));};
+      audio.play().catch(reject);
+    });
+  },[]);
+
+  const speak=useCallback(async(text,role,id,opts={})=>{
+    const clean=truncateForSpeech(text);
+    if(!clean||clean.startsWith("[Error]")) return;
+    if(!enabled&&!opts.force) return;
+    stop();
+    const sid=id||clean.slice(0,32);
+    const mode=opts.engine||engine;
+    setTtsError("");
+    try{
+      if(mode==="browser"){
+        if(typeof speechSynthesis!=="undefined"){
+          await speakBrowser(clean,role,sid);
+        }else{
+          await speakGemini(clean,role,sid);
+        }
+      }else{
+        setSpeakingId(sid);
+        await speakGemini(clean,role,sid);
+        setSpeakingId(null);
+        audioRef.current=null;
+      }
+    }catch(e){
+      setTtsError(String(e.message||e));
+      if(mode==="browser"){
+        try{
+          setSpeakingId(sid);
+          await speakGemini(clean,role,sid);
+          setTtsError("");
+        }catch(e2){
+          setTtsError(String(e2.message||e2));
+        }
+      }
+    }finally{
+      setSpeakingId(null);
+      audioRef.current=null;
+    }
+  },[engine,enabled,stop,speakBrowser,speakGemini]);
+
+  useEffect(()=>()=>stop(),[stop]);
+  return{speak,stop,speakingId,ttsError,isSpeaking:!!speakingId,engine,setTtsEngine,enabled,setTtsEnabled,browserOk:typeof speechSynthesis!=="undefined"};
+}
+
+function SpeakBtn({text,role,id,speak,stop,speakingId,ttsEnabled,engine="browser",className=""}) {
+  const sid=id||((text||"").slice(0,40));
+  const busy=speakingId===sid;
+  if(!ttsEnabled){
+    return(
+      <span title="Playback off — enable below"
+        className={cl("inline-flex items-center justify-center w-7 h-7 rounded-lg border border-edge/50 text-dim opacity-40 shrink-0",className)}>
+        🔇
+      </span>
+    );
+  }
+  return(
+    <button type="button" onClick={()=>busy?stop():speak(text,role,sid)} disabled={false}
+      title={busy?"Stop playback":engine==="browser"?"Play (instant)":"Play (Gemini HD)"}
+      className={cl("inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
+        busy?"border-blade/50 bg-blade/15 text-blade animate-pulse":"border-edge bg-panel hover:border-blade/40 hover:text-blade text-muted",
+        className)}>
+      {busy?"⏹":"🔊"}
+    </button>
+  );
 }
 
 function Dojo({lawyerId,goDebrief}){
@@ -244,6 +429,11 @@ function Dojo({lawyerId,goDebrief}){
   const [showBq,setShowBq]=useState(false);
   const [rewindTurn,setRewindTurn]=useState(null);
   const endRef=useRef();
+
+  const {speak,stop:stopTts,speakingId,ttsError,isSpeaking,engine,setTtsEngine,enabled:ttsOn,setTtsEnabled,browserOk}=useTts();
+  const [micOn,setMicOn]=useState(()=>{
+    try{return localStorage.getItem("whetstone_mic_on")!=="0";}catch(_){return true;}
+  });
 
   useEffect(()=>{api("/api/scenarios").then(setScenarios).catch(console.error);},[]);
   useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});},[msgs]);
@@ -277,7 +467,13 @@ function Dojo({lawyerId,goDebrief}){
     catch(e){alert(e.message);}setBusy(false);
   };
 
-  const {listening,toggle:toggleVoice,supported:voiceOk,voiceError}=useVoice((txt,isFinal)=>setInput(txt));
+  const {listening,toggle:toggleVoice,stop:stopMic,supported:voiceOk,voiceError}=useVoice((txt)=>setInput(txt));
+
+  const setMicEnabled=(on)=>{
+    if(!on&&listening) stopMic();
+    setMicOn(on);
+    try{localStorage.setItem("whetstone_mic_on",on?"1":"0");}catch(_){}
+  };
 
   // ── Persona picker screen ──
   if(picking&&!sessionId)return(
@@ -456,10 +652,14 @@ function Dojo({lawyerId,goDebrief}){
               <div className={cl("max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
                 m.role==="user"?"bg-blade text-ink font-medium":"bg-panel2 border border-edge",
                 isHighlight&&"ring-2 ring-gold ring-offset-1 ring-offset-panel")}>
-                <div className={cl("text-[10px] uppercase tracking-widest font-semibold mb-1.5",
+                <div className={cl("flex items-center justify-between gap-2 mb-1.5",
                   m.role==="user"?"text-ink/60":"text-muted")}>
-                  {m.role==="user"?"You":advLabel}
-                  {m.role==="user"&&<span className="ml-1 opacity-50">Turn {Math.ceil(i/2)+1}</span>}
+                  <div className="text-[10px] uppercase tracking-widest font-semibold">
+                    {m.role==="user"?"You":advLabel}
+                    {m.role==="user"&&<span className="ml-1 opacity-50">Turn {Math.ceil(i/2)+1}</span>}
+                  </div>
+                  <SpeakBtn text={m.content} role={m.role} id={"msg-"+i} speak={speak} stop={stopTts} speakingId={speakingId} ttsEnabled={ttsOn} engine={engine}
+                    className={m.role==="user"?"border-ink/20 bg-ink/10":""}/>
                 </div>
                 <div className="whitespace-pre-wrap">{m.content}</div>
                 {m.role==="adv"&&m.conceded&&(
@@ -485,11 +685,15 @@ function Dojo({lawyerId,goDebrief}){
       {/* Input */}
       <div className="flex gap-2 mt-3">
         {voiceOk?(
-          <button type="button" onClick={toggleVoice} title={listening?"Stop listening":"Start voice input"}
+          <button type="button"
+            onClick={()=>{if(!micOn){setMicEnabled(true);return;}toggleVoice();}}
+            disabled={busy}
+            title={!micOn?"Mic off — enable below":listening?"Stop microphone":"Start voice input"}
             className={cl("shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-all relative",
+              !micOn?"bg-panel2 border border-edge text-dim opacity-50",
               listening?"bg-danger/20 border border-danger text-danger":"bg-panel2 border border-edge text-muted hover:border-edge2 hover:text-white")}>
-            {listening&&<span className="pulse-dot absolute inset-0 rounded-xl"/>}
-            🎙️
+            {listening&&micOn&&<span className="pulse-dot absolute inset-0 rounded-xl"/>}
+            {micOn?"🎙️":"🔇"}
           </button>
         ):(
           <div className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center bg-panel2 border border-edge text-dim text-xs" title="Voice requires Chrome or Edge">—</div>
@@ -497,10 +701,43 @@ function Dojo({lawyerId,goDebrief}){
         <div className="flex-1">
           <input value={input} onChange={e=>setInput(e.target.value)}
             onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()}
-            placeholder={listening?"Listening… (speak now)":"Make your move — offer, argue, counter-propose…"}
+            placeholder={
+              !micOn?"Microphone off — type your move…"
+              :listening?"Listening… (speak now)"
+              :"Make your move — offer, argue, counter-propose…"}
             className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
-          {voiceError&&<p className="text-xs text-danger mt-1.5">{voiceError}</p>}
-          {!voiceOk&&<p className="text-[10px] text-dim mt-1">Voice input: use Chrome or Edge on localhost.</p>}
+          {(voiceError||ttsError)&&<p className="text-xs text-danger mt-1.5">{voiceError||ttsError}</p>}
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
+            <span className="text-[10px] text-dim">🔊</span>
+            <button type="button" onClick={()=>{setTtsEnabled(true);setTtsEngine("browser");}}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                ttsOn&&engine==="browser"?"border-blade text-blade bg-blade/10":"border-edge text-muted hover:text-white")}>
+              ⚡ Instant
+            </button>
+            <button type="button" onClick={()=>{setTtsEnabled(true);setTtsEngine("gemini");}}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                ttsOn&&engine==="gemini"?"border-purple-400 text-purple-200 bg-purple-500/10":"border-edge text-muted hover:text-white")}>
+              ✨ Gemini
+            </button>
+            <button type="button" onClick={()=>setTtsEnabled(false)}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                !ttsOn?"border-danger/50 text-danger bg-danger/10":"border-edge text-muted hover:text-white")}>
+              {!ttsOn?"Playback off ✓":"Playback off"}
+            </button>
+            {isSpeaking&&(
+              <button type="button" onClick={stopTts}
+                className="text-[10px] px-2 py-0.5 rounded-full border border-danger/50 text-danger bg-danger/10 font-semibold">
+                ⏹ Stop
+              </button>
+            )}
+            <span className="text-[10px] text-dim mx-1">·</span>
+            <span className="text-[10px] text-dim">🎙️</span>
+            <button type="button" onClick={()=>setMicEnabled(!micOn)}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                micOn?"border-edge text-muted hover:text-white":"border-danger/50 text-danger bg-danger/10")}>
+              {micOn?"Mic on":"Mic off ✓"}
+            </button>
+          </div>
         </div>
         <Btn onClick={send} disabled={busy||!input.trim()}>Send</Btn>
       </div>
@@ -511,6 +748,7 @@ function Dojo({lawyerId,goDebrief}){
 /* ── DEBRIEF ── */
 function Debrief({data,sc,rawMsgs,replay}){
   const [rewindOpen,setRewindOpen]=useState(false);
+  const {speak,stop:stopTts,speakingId,engine,enabled:ttsOn}=useTts();
   if(!data)return(
     <div className="afade text-center py-20">
       <div className="text-4xl mb-4">📊</div>
@@ -559,7 +797,10 @@ function Debrief({data,sc,rawMsgs,replay}){
             {rawMsgs&&rawMsgs.slice(0).filter((_,i)=>Math.ceil((i)/2)+1===tpTurn||(i>0&&Math.ceil((i-1)/2)+1===tpTurn)).map((m,i)=>(
               <div key={i} className={cl("mb-2 rounded-xl px-3 py-2.5 text-sm border",
                 m.role==="user"?"bg-blade/10 border-blade/20 text-white":"bg-panel2 border-edge text-muted")}>
-                <div className="text-[10px] uppercase tracking-widest font-semibold mb-1 opacity-60">{m.role==="user"?"You":"Opponent"}</div>
+                <div className="flex items-center justify-between mb-1">
+                  <div className="text-[10px] uppercase tracking-widest font-semibold opacity-60">{m.role==="user"?"You":"Opponent"}</div>
+                  <SpeakBtn text={m.content} role={m.role} id={"db-"+i} speak={speak} stop={stopTts} speakingId={speakingId} ttsEnabled={ttsOn} engine={engine}/>
+                </div>
                 <div className="whitespace-pre-wrap">{m.content}</div>
               </div>
             ))}
@@ -1070,7 +1311,7 @@ function Sidebar({tab,setTab}){
 function BonusBar(){
   const items=[
     {icon:"🖥️",label:"UI",done:true},{icon:"🎭",label:"Personas",done:true},{icon:"📈",label:"Adaptive Difficulty",done:true},
-    {icon:"📊",label:"Progress Tracking",done:true},{icon:"⏪",label:"Replay Turning Point",done:true},{icon:"🎙️",label:"Voice Mode",done:true},
+    {icon:"📊",label:"Progress Tracking",done:true},{icon:"⏪",label:"Replay Turning Point",done:true},{icon:"🎙️",label:"Voice Mode",done:true},{icon:"🔊",label:"Instant TTS",done:true},
   ];
   return(
     <div className="flex items-center gap-2 flex-wrap text-[10px]">

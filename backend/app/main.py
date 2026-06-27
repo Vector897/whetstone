@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from . import config, state, db, llm
 from . import skills as skills_profile
+from . import tts as gemini_tts
 from .engines import adversary, scoring, redteam, desensitize
 from .data import cellar, edgar, bigquery as bq, bigquery_litigation
 
@@ -74,6 +75,12 @@ def health():
             config.GEMINI_API_KEY or config.OPENROUTER_API_KEY or config.GCP_PROJECT
         ),
         "corpus_size": db.corpus_count(),
+        "voice": {
+            "gemini_configured": bool(config.GEMINI_API_KEY),
+            "tts_model": config.TTS_MODEL,
+            "tts_voice_user": config.TTS_VOICE_USER,
+            "tts_voice_adv": config.TTS_VOICE_ADV,
+        },
         "gcp": {
             "project": config.GCP_PROJECT or None,
             "vertex_ai": llm.vertex_available(),
@@ -81,6 +88,17 @@ def health():
             "judge_model": config.JUDGE_MODEL,
             "vertex_location": config.VERTEX_LOCATION,
         },
+    }
+
+
+@app.get("/api/voice/status")
+def voice_status():
+    return {
+        "ready": bool(config.GEMINI_API_KEY),
+        "tts_model": config.TTS_MODEL,
+        "tts_voice_user": config.TTS_VOICE_USER,
+        "tts_voice_adv": config.TTS_VOICE_ADV,
+        "hint": None if config.GEMINI_API_KEY else "Set GEMINI_API_KEY in .env for Gemini TTS.",
     }
 
 
@@ -212,6 +230,24 @@ class DebugReq(BaseModel):
 def redteam_grade(req: DebugReq):
     sc = load_scenario(req.scenario_id)
     return redteam.grade_debug(sc, req.transcript, req.finding)
+
+
+# ── Voice (Gemini TTS) ───────────────────────────────────────────────────────
+
+class TtsReq(BaseModel):
+    text: str
+    role: str = "adv"  # "user" | "adv"
+
+
+@app.post("/api/tts")
+def text_to_speech(req: TtsReq):
+    if not req.text.strip():
+        raise HTTPException(400, "Empty text")
+    try:
+        wav, mime = gemini_tts.synthesize(req.text, role=req.role)
+    except RuntimeError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    return Response(content=wav, media_type=mime)
 
 
 # ── Desensitisation ───────────────────────────────────────────────────────────

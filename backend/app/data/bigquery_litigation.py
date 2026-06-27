@@ -7,10 +7,16 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from google.cloud import bigquery as bq
-from google.oauth2 import service_account
-
 from .. import config
+
+try:
+    from google.cloud import bigquery as bq
+    from google.oauth2 import service_account
+    _GCP_LIBS = True
+except ImportError:
+    bq = None  # type: ignore
+    service_account = None  # type: ignore
+    _GCP_LIBS = False
 
 _SESSION_CACHE: dict[str, dict[str, Any]] = {}
 

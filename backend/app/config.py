@@ -17,6 +17,9 @@ def _normalize_model(value: str) -> str:
 # ── Gemini API (direct) ───────────────────────────────────────────────────────
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = _normalize_model(os.getenv("GEMINI_MODEL", "gemini-3.5-flash"))
+TTS_MODEL = _normalize_model(os.getenv("TTS_MODEL", "gemini-2.5-flash-preview-tts"))
+TTS_VOICE_USER = os.getenv("TTS_VOICE_USER", "Aoede")
+TTS_VOICE_ADV = os.getenv("TTS_VOICE_ADV", "Charon")
 
 # ── OpenRouter ────────────────────────────────────────────────────────────────
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
