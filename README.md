@@ -31,6 +31,7 @@ Junior lawyers learn by doing — but real clients are expensive mistakes. Whets
 
 ## Features
 
+- **Intro Animation** — branded video splash screen on load, Skip › button, graceful fallback if video unavailable
 - **3 Personas** — Hardball / Slippery / Stone Wall, each with distinct pressure tactics
 - **Adaptive Difficulty** — Level 1–3 auto-set from score history
 - **Voice Mode** — Web Speech API, `lang='en-GB'`, mic button in chat
@@ -105,6 +106,7 @@ gcloud run deploy whetstone \
 | BONUS — Progress tracking | ✅ SQLite persistent, radial charts + sparklines |
 | BONUS — Replay turning point | ✅ Modal with transcript + stronger-play coaching |
 | BONUS — Voice mode | ✅ Web Speech API, en-GB |
+| BONUS — Intro animation | ✅ Video splash screen with Skip › fallback |
 | GCP — Cloud Run deployment | ✅ `europe-west2`, public URL |
 | GCP — Vertex AI Gemini 2.0 Flash | ✅ Judge / scoring / referee calls |
 | GCP — BigQuery corpus | ✅ `whetstone.corpus` table (SEC EDGAR + CUAD clauses) |
