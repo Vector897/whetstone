@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from . import config, state, db, llm
 from .engines import adversary, scoring, redteam, desensitize, orchestrator
+from .engines import perplexity as px
 from .data import cellar, edgar, bigquery as bq
 
 # ── App setup ─────────────────────────────────────────────────────────────────
@@ -139,6 +140,23 @@ def turn(req: TurnReq):
     if s["finished"]:
         raise HTTPException(400, "Session already finished — start a new one")
     result = adversary.respond(s, req.message)
+
+    # ── Perplexity: if user cited a legal authority, ground the adversary response ──
+    perplexity_note = None
+    if px.user_cites_authority(req.message):
+        sc = s["scenario"]
+        context = f"{sc.get('clause_name','')} — {sc.get('jurisdiction','')}"
+        try:
+            addendum = px.generate_adversary_legal_rebuttal(
+                req.message, result.get("reply", ""), context)
+            if addendum:
+                result["reply"] = result["reply"].rstrip() + "\n\n" + addendum
+                perplexity_note = addendum
+        except Exception:  # noqa: BLE001
+            pass
+    result["perplexity_grounded"] = perplexity_note is not None
+    result["perplexity_note"] = perplexity_note
+
     state.save(s)
     return result
 
@@ -160,6 +178,15 @@ def score_round(req: ScoreReq):
     result = scoring.score(s)
     result["session_id"] = req.session_id          # expose for HITL override
     state.record_progress(s["lawyer_id"], result.get("dimension_scores", {}))
+    # Persist per-session overall score for growth tracking
+    db.session_result_add(
+        lawyer_id=s["lawyer_id"],
+        session_id=req.session_id,
+        scenario_id=row["scenario_id"],
+        overall_score=result.get("overall_score", 0),
+        six_dim_scores=result.get("six_dim_scores", {}),
+        dimension_scores=result.get("dimension_scores", {}),
+    )
     state.save(s)
     return result
 
@@ -305,3 +332,36 @@ def cellar_get(key: str):
 @app.get("/api/cellar/scenario/{scenario_id}")
 def cellar_for_scenario(scenario_id: str):
     return cellar.get_scenario_laws(scenario_id)
+
+
+# ── Hint & Sample Analysis ────────────────────────────────────────────────────
+
+@app.get("/api/hint/{session_id}")
+def get_hint(session_id: str):
+    row = db.session_get(session_id)
+    if not row:
+        raise HTTPException(404, "Session not found")
+    s = state.get(session_id, scenario=load_scenario(row["scenario_id"]))
+    if not s:
+        raise HTTPException(404, "Session not found")
+    hint_text = scoring.generate_hint(s)
+    return {"hint": hint_text, "turn": s.get("turn", 0)}
+
+
+@app.get("/api/sample_analysis/{session_id}")
+def get_sample_analysis(session_id: str):
+    row = db.session_get(session_id)
+    if not row:
+        raise HTTPException(404, "Session not found")
+    s = state.get(session_id, scenario=load_scenario(row["scenario_id"]))
+    if not s:
+        raise HTTPException(404, "Session not found")
+    sample = scoring.generate_sample_analysis(s)
+    return sample
+
+
+# ── Growth Tracking ───────────────────────────────────────────────────────────
+
+@app.get("/api/growth/{lawyer_id}")
+def growth(lawyer_id: str):
+    return db.growth_get(lawyer_id)
