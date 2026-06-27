@@ -34,11 +34,21 @@ input,textarea,select{outline:none}
 #ls{position:fixed;inset:0;background:#070c18;display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
 #ls.out{opacity:0;pointer-events:none}
 .pulse-dot::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #ef4444;animation:pulse-ring 1.4s ease infinite}
+#vi{position:fixed;inset:0;z-index:1001;background:#070c18;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#vi.out{opacity:0;pointer-events:none}
+#vi video{max-width:100%;max-height:90vh;object-fit:contain;border-radius:12px}
+#vi-skip{position:absolute;bottom:32px;right:32px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e2e8f4;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:8px 18px;border-radius:40px;cursor:pointer;transition:background .2s}
+#vi-skip:hover{background:rgba(255,255,255,.16)}
 </style>
 </head>
 <body>
 
-<div id="ls">
+<div id="vi">
+  <video id="vv" autoplay muted playsinline src="/intro.mp4"></video>
+  <button id="vi-skip">Skip ›</button>
+</div>
+
+<div id="ls" style="display:none">
   <div style="text-align:center">
     <div style="font-size:2.8rem;margin-bottom:10px">⚔️</div>
     <div style="font-size:1.05rem;font-weight:800;color:#38bdf8;letter-spacing:.07em">WHETSTONE</div>
@@ -872,29 +882,56 @@ ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script>
 <script>
 (function(){
-var lb=document.getElementById("lb");
-lb&&(lb.style.width="60%");
-window.addEventListener("DOMContentLoaded",function(){
-  lb&&(lb.style.width="90%");
-  setTimeout(function(){
-    try{
-      var code=document.getElementById("src").textContent;
-      var out=Babel.transform(code,{presets:[["react",{runtime:"classic"}]]}).code;
-      (0,eval)(out);
-      lb&&(lb.style.width="100%");
+  var _started=false;
+  function startApp(){
+    if(_started)return;
+    _started=true;
+    // fade out video overlay
+    var vi=document.getElementById("vi");
+    if(vi){vi.classList.add("out");setTimeout(function(){vi.style.display="none";},520);}
+    // show loading screen
+    var ls=document.getElementById("ls");
+    if(ls){ls.style.display="flex";}
+    var lb=document.getElementById("lb");
+    lb&&(lb.style.width="60%");
+    setTimeout(function(){
+      lb&&(lb.style.width="90%");
       setTimeout(function(){
-        var ls=document.getElementById("ls");
-        ls&&ls.classList.add("out");
-        setTimeout(function(){ls&&(ls.style.display="none");},450);
-      },200);
-    }catch(e){
-      document.getElementById("root").innerHTML=
-        '<pre style="color:#ef4444;padding:24px;white-space:pre-wrap;font-family:monospace">Boot error: '+(e&&e.message||e)+'\n\n'+(e&&e.stack||'')+'</pre>';
-      document.getElementById("ls").style.display="none";
-      console.error(e);
+        try{
+          var code=document.getElementById("src").textContent;
+          var out=Babel.transform(code,{presets:[["react",{runtime:"classic"}]]}).code;
+          (0,eval)(out);
+          lb&&(lb.style.width="100%");
+          setTimeout(function(){
+            ls&&ls.classList.add("out");
+            setTimeout(function(){ls&&(ls.style.display="none");},450);
+          },200);
+        }catch(e){
+          document.getElementById("root").innerHTML=
+            '<pre style="color:#ef4444;padding:24px;white-space:pre-wrap;font-family:monospace">Boot error: '+(e&&e.message||e)+'\n\n'+(e&&e.stack||'')+'</pre>';
+          if(ls)ls.style.display="none";
+          console.error(e);
+        }
+      },100);
+    },80);
+  }
+
+  window.addEventListener("DOMContentLoaded",function(){
+    var vv=document.getElementById("vv");
+    var skip=document.getElementById("vi-skip");
+    if(vv){
+      vv.addEventListener("ended",startApp);
+      vv.addEventListener("error",startApp);
+      // if video can't autoplay (blocked), fall back after 200ms
+      var playPromise=vv.play();
+      if(playPromise&&typeof playPromise.catch==="function"){
+        playPromise.catch(function(){startApp();});
+      }
+    } else {
+      startApp();
     }
-  },100);
-});
+    if(skip){skip.addEventListener("click",startApp);}
+  });
 })();
 </script>
 </body>
