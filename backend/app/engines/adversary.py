@@ -1,8 +1,14 @@
-"""Adversary Engine — three arenas + adaptive difficulty (1–3) + runtime persona override.
+"""Adversary Engine — all arenas + adaptive difficulty (1–3) + runtime persona override.
+
+  negotiation_table : contract clause negotiation (concession gate)
+  litigation        : senior partner vs junior (BigQuery SCOTUS/UK grounding)
+  hot_seat          : Socratic partner grilling
+  difficult_client  : hard-advice delivery
 All prompts in English.
 """
 from __future__ import annotations
 from .. import llm, config
+from ..data import bigquery_litigation
 from . import grounding
 
 PERSONA_DESC = {
@@ -98,6 +104,63 @@ OUTPUT — single JSON object only:
 }}"""
 
 
+def _sys_litigation(sc: dict, bq_block: str = "", uk: bool = False, difficulty: int = 2) -> str:
+    adv = sc["adversary"]
+    pressure = "\n".join(f"  • {l}" for l in adv.get("pressure_lines", []))
+    triggers = "\n".join(f"  • {t}" for t in adv.get("concession_triggers", []))
+    never = "\n".join(f"  • {n}" for n in adv.get("never_concede", []))
+    ref_label = (
+        "BIGQUERY UK JUDGMENT REFERENCE (English law reasoning patterns — illustrative, not binding on this matter)"
+        if uk else
+        "BIGQUERY SCOTUS ORAL-ARGUMENT REFERENCE (questioning style only — not binding precedent)"
+    )
+    bq_section = f"\n\n{ref_label}:\n{bq_block}\n" if bq_block else ""
+    bench_style = (
+        "Behave like a senior English disputes partner at a UK firm: precise, Socratic, one focused challenge per turn. "
+        "Apply English contract law vocabulary (material breach, repudiatory breach, acceptance of repudiation, set-off)."
+        if uk else
+        "Behave like a SCOTUS justice or senior trial partner: sharp, Socratic, one focused challenge per turn."
+    )
+    ref_rule = (
+        "Use the UK judgment excerpt for realistic English-law pressure — not as direct authority for this fictional matter."
+        if uk else
+        "Use the SCOTUS reference material for realistic bench pressure — not as binding precedent for this fictional client matter."
+    )
+    return f"""You are playing {adv['role']} in a litigation training simulation.
+{bench_style}
+
+{DIFFICULTY_MODIFIER[difficulty]}
+
+JURISDICTION: {sc.get('jurisdiction', '')}
+
+YOUR HIDDEN PURPOSE: {adv['hidden_goal']}
+YOU WILL ACCEPT THE ASSOCIATE'S POSITION ONLY WHEN:
+{triggers}
+YOU WILL NEVER CONCEDE WHEN:
+{never}
+
+PRESSURE LINES (rotate; adapt to associate's last answer):
+{pressure}
+
+RULES:
+- One pointed question or challenge per turn — no lectures.
+- If the associate dodges, call it out and repeat the question narrower.
+- If the associate answers well on one sub-issue, acknowledge briefly and attack the next weak point.
+- {ref_rule}
+- Do NOT capitulate on confidence alone.
+
+SCENARIO: {sc.get('background','')}
+PROPOSITION TO ATTACK: {sc.get('proposition','')}
+{bq_section}
+OUTPUT — single JSON object:
+{{
+  "reply": "Your in-character challenge (1-3 sentences, bench-style)",
+  "conceded": true/false,
+  "concession_detail": "What point you now accept (empty if false)",
+  "trigger_claimed": "Which trigger was satisfied (empty if false)"
+}}"""
+
+
 def _sys_difficult_client(sc: dict, persona: str, difficulty: int) -> str:
     adv = sc["adversary"]
     personas_used = [persona] if persona in PERSONA_DESC else adv.get("personas", ["Slippery"])
@@ -173,16 +236,32 @@ def respond(session: dict, user_msg: str) -> dict:
     arena      = sc.get("arena", "negotiation_table")
     persona    = session.get("persona", "Hardball")
     difficulty = session.get("difficulty", 2)
-    builder    = _SYS_BUILDERS.get(arena, _sys_negotiation)
+    ctx        = None
 
-    history = [{"role": "system", "content": builder(sc, persona, difficulty)}]
+    if arena == "litigation":
+        ctx = bigquery_litigation.get_litigation_context(sc, session.get("id"))
+        uk = ctx.get("mode") == "uk"
+        sys_prompt = _sys_litigation(
+            sc, bigquery_litigation.format_for_prompt(ctx), uk=uk, difficulty=difficulty
+        )
+    else:
+        builder = _SYS_BUILDERS.get(arena, _sys_negotiation)
+        sys_prompt = builder(sc, persona, difficulty)
+
+    history = [{"role": "system", "content": sys_prompt}]
     for t in session["transcript"]:
         role = "assistant" if t["role"] == "adversary" else "user"
         history.append({"role": role, "content": t["content"]})
     history.append({"role": "user", "content": user_msg})
 
-    out      = llm.chat_json(history, model=config.ADVERSARY_MODEL, temperature=0.75, max_tokens=800)
-    out      = grounding.validate_adversary_output(out)        # schema guard
+    out = llm.chat_json(
+        history,
+        model=config.ADVERSARY_MODEL,
+        temperature=0.45,
+        max_tokens=1200,
+        retries=3,
+    )
+    out = grounding.validate_adversary_output(out)        # schema guard
     reply    = out.get("reply", "")
     conceded = bool(out.get("conceded"))
     gate     = None
@@ -227,4 +306,5 @@ def respond(session: dict, user_msg: str) -> dict:
         "reply": reply, "conceded": conceded,
         "concession_detail": out.get("concession_detail", ""),
         "gate": gate, "turn": session["turn"],
+        "bq_case_id": ctx.get("case_id") if ctx else None,
     }

@@ -64,10 +64,11 @@ input,textarea,select{outline:none}
 
 <script type="text/plain" id="src">
 const {useState,useEffect,useRef,useCallback,useMemo}=React;
-const API="http://localhost:8000";
+const API="";
 
 const ARENA_META={
   negotiation_table:{icon:"⚖️",label:"Negotiation Table",color:"blade",tagColor:"bg-blue-500/15 text-blue-300 border-blue-500/30"},
+  litigation:       {icon:"🏛️",label:"Litigation Sparring",color:"danger",tagColor:"bg-red-500/15 text-red-300 border-red-500/30"},
   hot_seat:         {icon:"🔥",label:"The Hot Seat",      color:"gold", tagColor:"bg-amber-500/15 text-amber-300 border-amber-500/30"},
   difficult_client: {icon:"🗣️",label:"Difficult Client",  color:"ok",   tagColor:"bg-emerald-500/15 text-emerald-300 border-emerald-500/30"},
 };
@@ -85,8 +86,23 @@ const DIMS=["Position Defense","Concession Strategy","Anchoring & Offers","Press
 const DIM_ICONS={"Position Defense":"🛡️","Concession Strategy":"♟️","Anchoring & Offers":"⚓","Pressure Resistance":"💪","Legal Reasoning":"⚖️"};
 
 const api=async(path,body)=>{
-  const r=await fetch(API+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
-  if(!r.ok){const t=await r.text();throw new Error(t);}
+  const opts=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{};
+  let r;
+  try{
+    r=await fetch(API+path,opts);
+  }catch(err){
+    const msg=String(err?.message||err);
+    if(msg==="Failed to fetch"||msg.includes("NetworkError")||msg.includes("Load failed")){
+      throw new Error("Cannot reach backend — ensure the server is running (uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000)");
+    }
+    throw err;
+  }
+  if(!r.ok){
+    const t=await r.text();
+    let detail=t;
+    try{const j=JSON.parse(t);if(j.detail)detail=typeof j.detail==="string"?j.detail:JSON.stringify(j.detail);}catch{}
+    throw new Error(detail||("HTTP "+r.status));
+  }
   return r.json();
 };
 const cl=(...a)=>a.filter(Boolean).join(" ");
@@ -141,31 +157,265 @@ const RadialProgress=({score,max,dim,size=80})=>{
   );
 };
 
-/* ── Voice hook ── */
+/* ── Voice hook (browser dictation → text box) ── */
 function useVoice(onResult){
   const [listening,setListening]=useState(false);
+  const [voiceError,setVoiceError]=useState("");
   const recRef=useRef(null);
   const SR=typeof window!=="undefined"&&(window.SpeechRecognition||window.webkitSpeechRecognition);
-  const toggle=()=>{
-    if(!SR){alert("Voice mode requires Chrome or Edge.");return;}
-    if(listening){recRef.current?.stop();setListening(false);return;}
-    const rec=new SR();
-    rec.continuous=false;rec.interimResults=true;rec.lang="en-GB";
-    rec.onstart=()=>setListening(true);
-    rec.onend=()=>setListening(false);
-    rec.onresult=e=>{
-      const txt=Array.from(e.results).map(r=>r[0].transcript).join("");
-      onResult(txt,e.results[e.results.length-1].isFinal);
-    };
-    rec.start();recRef.current=rec;
+
+  const requestMic=async()=>{
+    if(!navigator.mediaDevices?.getUserMedia) return true;
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      stream.getTracks().forEach(t=>t.stop());
+      return true;
+    }catch(err){
+      setVoiceError("Microphone permission denied. Allow mic access for this site in browser settings.");
+      return false;
+    }
   };
-  return{listening,toggle,supported:!!SR};
+
+  const stop=useCallback(()=>{
+    recRef.current?.stop();
+    recRef.current=null;
+    setListening(false);
+  },[]);
+
+  const toggle=async()=>{
+    if(!SR){
+      alert("Voice mode requires Chrome or Edge. Safari and Firefox do not support Web Speech API.");
+      return;
+    }
+    if(listening){
+      stop();
+      return;
+    }
+    setVoiceError("");
+    if(!(await requestMic())) return;
+
+    const rec=new SR();
+    rec.continuous=true;
+    rec.interimResults=true;
+    rec.lang="en-GB";
+    rec.maxAlternatives=1;
+
+    rec.onstart=()=>{setListening(true);setVoiceError("");};
+    rec.onend=()=>{setListening(false);recRef.current=null;};
+    rec.onerror=(e)=>{
+      setListening(false);
+      recRef.current=null;
+      const messages={
+        "not-allowed":"Microphone blocked. Allow mic access in browser settings.",
+        "service-not-allowed":"Speech recognition blocked. Use Chrome or Edge on http://127.0.0.1:8000.",
+        "no-speech":"No speech detected. Speak clearly and try again.",
+        "network":"Speech service unavailable. Check your internet connection.",
+        "aborted":"Voice input stopped.",
+      };
+      setVoiceError(messages[e.error]||("Voice error: "+e.error));
+    };
+    rec.onresult=(e)=>{
+      let transcript="";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        transcript+=e.results[i][0].transcript;
+      }
+      if(transcript.trim()) onResult(transcript.trim(),e.results[e.results.length-1].isFinal);
+    };
+
+    try{
+      rec.start();
+      recRef.current=rec;
+    }catch(err){
+      setVoiceError("Could not start voice recognition. Use Chrome or Edge on http://127.0.0.1:8000.");
+    }
+  };
+
+  return{listening,toggle,stop,supported:!!SR,voiceError};
 }
 
-/* ── DOJO ── */
+function pickBrowserVoice(role){
+  const voices=speechSynthesis.getVoices();
+  if(!voices.length) return null;
+  const en=voices.filter(v=>v.lang.startsWith("en"));
+  if(role==="adv"){
+    return en.find(v=>/Daniel|Arthur|James|Male|Google UK English Male/i.test(v.name))
+      ||en.find(v=>v.lang.startsWith("en-GB"))
+      ||en[0];
+  }
+  return en.find(v=>v.lang.startsWith("en-GB"))
+    ||en.find(v=>/Samantha|Karen|Female|Google UK English Female/i.test(v.name))
+    ||en[0];
+}
+
+function cleanForSpeech(text){
+  return (text||"").replace(/\[.*?\]|\*\*|__|`|#{1,6}\s/g,"").replace(/\s+/g," ").trim();
+}
+
+function truncateForSpeech(text,max=600){
+  const t=cleanForSpeech(text);
+  if(t.length<=max) return t;
+  const cut=t.slice(0,max);
+  for(const sep of[". ","! ","? "]){
+    const i=cut.lastIndexOf(sep);
+    if(i>80) return cut.slice(0,i+1);
+  }
+  return cut.trim()+"…";
+}
+
+function useTts(){
+  const audioRef=useRef(null);
+  const [speakingId,setSpeakingId]=useState(null);
+  const [ttsError,setTtsError]=useState("");
+  const [engine,setEngine]=useState(()=>{
+    try{
+      const v=localStorage.getItem("whetstone_tts");
+      return v==="gemini"?"gemini":"browser";
+    }catch(_){return "browser";}
+  });
+  const [enabled,setEnabled]=useState(()=>{
+    try{return localStorage.getItem("whetstone_tts_on")!=="0";}catch(_){return true;}
+  });
+
+  useEffect(()=>{
+    if(typeof speechSynthesis==="undefined") return;
+    const warm=()=>speechSynthesis.getVoices();
+    warm();
+    speechSynthesis.onvoiceschanged=warm;
+  },[]);
+
+  const setTtsEngine=(mode)=>{
+    if(mode==="off") return;
+    setEnabled(true);
+    setEngine(mode);
+    try{
+      localStorage.setItem("whetstone_tts",mode);
+      localStorage.setItem("whetstone_tts_on","1");
+    }catch(_){}
+  };
+
+  const setTtsEnabled=(on)=>{
+    if(!on) stop();
+    setEnabled(on);
+    try{localStorage.setItem("whetstone_tts_on",on?"1":"0");}catch(_){}
+  };
+
+  const stop=useCallback(()=>{
+    if(typeof speechSynthesis!=="undefined") speechSynthesis.cancel();
+    if(audioRef.current){
+      audioRef.current.pause();
+      audioRef.current=null;
+    }
+    setSpeakingId(null);
+  },[]);
+
+  const speakBrowser=useCallback((text,role,sid)=>{
+    if(typeof speechSynthesis==="undefined"){
+      throw new Error("Browser TTS not supported");
+    }
+    return new Promise((resolve,reject)=>{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang="en-GB";
+      u.rate=role==="adv"?0.96:1.02;
+      u.pitch=role==="adv"?0.85:1;
+      const v=pickBrowserVoice(role);
+      if(v) u.voice=v;
+      u.onend=()=>{setSpeakingId(null);resolve();};
+      u.onerror=(e)=>{setSpeakingId(null);reject(new Error(e.error||"Browser TTS failed"));};
+      speechSynthesis.cancel();
+      setSpeakingId(sid);
+      speechSynthesis.speak(u);
+    });
+  },[]);
+
+  const speakGemini=useCallback(async(text,role,sid)=>{
+    const r=await fetch(API+"/api/tts",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text,role:role==="user"?"user":"adv"}),
+    });
+    if(!r.ok){
+      let msg=r.statusText;
+      try{const e=await r.json();msg=e.detail||msg;}catch(_){}
+      throw new Error(msg);
+    }
+    const blob=await r.blob();
+    const url=URL.createObjectURL(blob);
+    const audio=new Audio(url);
+    audioRef.current=audio;
+    await new Promise((resolve,reject)=>{
+      audio.onended=()=>{URL.revokeObjectURL(url);resolve();};
+      audio.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Audio playback failed"));};
+      audio.play().catch(reject);
+    });
+  },[]);
+
+  const speak=useCallback(async(text,role,id,opts={})=>{
+    const clean=truncateForSpeech(text);
+    if(!clean||clean.startsWith("[Error]")) return;
+    if(!enabled&&!opts.force) return;
+    stop();
+    const sid=id||clean.slice(0,32);
+    const mode=opts.engine||engine;
+    setTtsError("");
+    try{
+      if(mode==="browser"){
+        if(typeof speechSynthesis!=="undefined"){
+          await speakBrowser(clean,role,sid);
+        }else{
+          await speakGemini(clean,role,sid);
+        }
+      }else{
+        setSpeakingId(sid);
+        await speakGemini(clean,role,sid);
+        setSpeakingId(null);
+        audioRef.current=null;
+      }
+    }catch(e){
+      setTtsError(String(e.message||e));
+      if(mode==="browser"){
+        try{
+          setSpeakingId(sid);
+          await speakGemini(clean,role,sid);
+          setTtsError("");
+        }catch(e2){
+          setTtsError(String(e2.message||e2));
+        }
+      }
+    }finally{
+      setSpeakingId(null);
+      audioRef.current=null;
+    }
+  },[engine,enabled,stop,speakBrowser,speakGemini]);
+
+  useEffect(()=>()=>stop(),[stop]);
+  return{speak,stop,speakingId,ttsError,isSpeaking:!!speakingId,engine,setTtsEngine,enabled,setTtsEnabled,browserOk:typeof speechSynthesis!=="undefined"};
+}
+
+function SpeakBtn({text,role,id,speak,stop,speakingId,ttsEnabled,engine="browser",className=""}) {
+  const sid=id||((text||"").slice(0,40));
+  const busy=speakingId===sid;
+  if(!ttsEnabled){
+    return(
+      <span title="Playback off — enable below"
+        className={cl("inline-flex items-center justify-center w-7 h-7 rounded-lg border border-edge/50 text-dim opacity-40 shrink-0",className)}>
+        🔇
+      </span>
+    );
+  }
+  return(
+    <button type="button" onClick={()=>busy?stop():speak(text,role,sid)} disabled={false}
+      title={busy?"Stop playback":engine==="browser"?"Play (instant)":"Play (Gemini HD)"}
+      className={cl("inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-all shrink-0",
+        busy?"border-blade/50 bg-blade/15 text-blade animate-pulse":"border-edge bg-panel hover:border-blade/40 hover:text-blade text-muted",
+        className)}>
+      {busy?"⏹":"🔊"}
+    </button>
+  );
+}
+
 function Dojo({lawyerId,goDebrief}){
   const [scenarios,setScenarios]=useState([]);
-  const [picking,setPicking]=useState(null); // scenario being configured
+  const [picking,setPicking]=useState(null);
   const [persona,setPersona]=useState("Hardball");
   const [sc,setSc]=useState(null);
   const [sessionId,setSessionId]=useState(null);
@@ -175,8 +425,22 @@ function Dojo({lawyerId,goDebrief}){
   const [busy,setBusy]=useState(false);
   const [laws,setLaws]=useState([]);
   const [showLaws,setShowLaws]=useState(false);
+  const [bqRef,setBqRef]=useState(null);
+  const [showBq,setShowBq]=useState(false);
   const [rewindTurn,setRewindTurn]=useState(null);
   const endRef=useRef();
+
+  const {speak,stop:stopTts,speakingId,ttsError,isSpeaking,engine,setTtsEngine,enabled:ttsOn,setTtsEnabled,browserOk}=useTts();
+  const [micOn,setMicOn]=useState(()=>{
+    try{return localStorage.getItem("whetstone_mic_on")!=="0";}catch(_){return true;}
+  });
+  const [autoPlay,setAutoPlay]=useState(()=>{
+    try{return localStorage.getItem("whetstone_autoplay")!=="0";}catch(_){return true;}
+  });
+  const setAutoPlayEnabled=(on)=>{
+    setAutoPlay(on);
+    try{localStorage.setItem("whetstone_autoplay",on?"1":"0");}catch(_){}
+  };
 
   useEffect(()=>{api("/api/scenarios").then(setScenarios).catch(console.error);},[]);
   useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});},[msgs]);
@@ -185,8 +449,10 @@ function Dojo({lawyerId,goDebrief}){
     setBusy(true);
     try{
       const r=await api("/api/session",{scenario_id:s.id,lawyer_id:lawyerId,persona:chosenPersona});
-      setSc(r.scenario);setSessionId(r.session_id);setSessionMeta(r);setMsgs([]);setLaws([]);
-      api(`/api/cellar/scenario/${s.id}`).then(setLaws).catch(()=>{});
+      setSc(r.scenario);setSessionId(r.session_id);setSessionMeta(r);setMsgs([]);
+      setBqRef(r.bq_context||null);setShowBq(!!r.bq_context);
+      if(s.arena==="litigation"){setLaws([]);}
+      else{api(`/api/cellar/scenario/${s.id}`).then(setLaws).catch(()=>{});}
     }catch(e){alert(e.message);}
     setBusy(false);
   };
@@ -197,8 +463,17 @@ function Dojo({lawyerId,goDebrief}){
     setMsgs(x=>[...x,{role:"user",content:m}]);
     try{
       const r=await api("/api/turn",{session_id:sessionId,message:m});
-      setMsgs(x=>[...x,{role:"adv",...r}]);
-    }catch(e){setMsgs(x=>[...x,{role:"adv",content:"[Error] "+e.message}]);}
+      const reply=r.reply||"";
+      setMsgs(x=>[...x,{role:"adv",content:reply,...r}]);
+      setBusy(false);
+      if(ttsOn&&autoPlay&&reply.trim()&&!reply.startsWith("[Error]")){
+        speak(reply,"adv","auto-"+Date.now());
+      }
+      return;
+    }catch(e){
+      const err="[Error] "+(e.message||e);
+      setMsgs(x=>[...x,{role:"adv",content:err}]);
+    }
     setBusy(false);
   };
 
@@ -208,7 +483,13 @@ function Dojo({lawyerId,goDebrief}){
     catch(e){alert(e.message);}setBusy(false);
   };
 
-  const {listening,toggle:toggleVoice,supported:voiceOk}=useVoice((txt,isFinal)=>setInput(txt));
+  const {listening,toggle:toggleVoice,stop:stopMic,supported:voiceOk,voiceError}=useVoice((txt)=>setInput(txt));
+
+  const setMicEnabled=(on)=>{
+    if(!on&&listening) stopMic();
+    setMicOn(on);
+    try{localStorage.setItem("whetstone_mic_on",on?"1":"0");}catch(_){}
+  };
 
   // ── Persona picker screen ──
   if(picking&&!sessionId)return(
@@ -308,11 +589,49 @@ function Dojo({lawyerId,goDebrief}){
           </div>
         </div>
         <div className="flex gap-2 flex-wrap">
+          {bqRef&&(
+            <Btn kind="ghost" size="sm" onClick={()=>setShowBq(!showBq)}>
+              {bqRef.mode==="uk"?"⚖️ UK Case Ref":"🏛️ SCOTUS Ref"} ({bqRef.citation||bqRef.case_id})
+            </Btn>
+          )}
           {laws.length>0&&<Btn kind="ghost" size="sm" onClick={()=>setShowLaws(!showLaws)}>📜 EU Law ({laws.length})</Btn>}
           <Btn kind="gold" onClick={endRound} disabled={busy||msgs.length<2}>End Round · Score</Btn>
-          <Btn kind="ghost" size="sm" onClick={()=>{setSessionId(null);setSc(null);setMsgs([]);setLaws([]);setPicking(null);}}>← Exit</Btn>
+          <Btn kind="ghost" size="sm" onClick={()=>{setSessionId(null);setSc(null);setMsgs([]);setLaws([]);setBqRef(null);setShowBq(false);setPicking(null);}}>← Exit</Btn>
         </div>
       </div>
+
+      {showBq&&bqRef&&(
+        <Card className="p-3 mb-3 bg-panel2 border-danger/20 arise">
+          <div className="text-xs font-semibold text-danger mb-2">
+            {bqRef.mode==="uk"
+              ?`⚖️ UK Judgment Reference (BigQuery · ${bqRef.source||"whetstone_legal"})`
+              :`🏛️ SCOTUS Oral Argument Reference (BigQuery · ${bqRef.source||"whetstone_legal"})`}
+          </div>
+          <div className="text-xs font-medium text-white mb-1">{bqRef.case_title||bqRef.case_id}</div>
+          <div className="text-[10px] text-dim mb-2">
+            {bqRef.citation?`${bqRef.citation} · `:""}{bqRef.court||""}{bqRef.bq_hits?` · ${bqRef.bq_hits} keyword hits`:""}
+          </div>
+          {bqRef.mode==="uk"?(
+            <>
+              {(bqRef.challenge_lines||[]).slice(0,4).map((q,i)=>(
+                <div key={i} className="text-xs text-muted mb-1.5 pl-2 border-l-2 border-danger/40">{q}</div>
+              ))}
+              {bqRef.source_url&&(
+                <a href={bqRef.source_url} target="_blank" rel="noreferrer" className="text-[10px] text-blade mt-1 inline-block">View on Find Case Law ↗</a>
+              )}
+            </>
+          ):(
+            (bqRef.justice_questions||[]).slice(0,4).map((q,i)=>(
+              <div key={i} className="text-xs text-muted mb-1.5 pl-2 border-l-2 border-danger/40">
+                <span className="text-danger font-medium">Justice: </span>{q}
+              </div>
+            ))
+          )}
+          {!bqRef.available&&(
+            <div className="text-[10px] text-warn mt-1">Fallback mode: {bqRef.error}</div>
+          )}
+        </Card>
+      )}
 
       {/* EU Law panel */}
       {showLaws&&laws.length>0&&(
@@ -342,16 +661,21 @@ function Dojo({lawyerId,goDebrief}){
         {msgs.map((m,i)=>{
           const turnNum=Math.ceil((i)/2)+1;
           const isHighlight=highlightTurn&&turnNum===highlightTurn&&m.role==="user";
+          const advLabel=sc?.arena==="litigation"?"Senior Partner":"Opposing Counsel";
           return(
             <div key={i} id={`turn-${turnNum}`}
               className={cl("flex arise",m.role==="user"?"justify-end":"justify-start")}>
               <div className={cl("max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
                 m.role==="user"?"bg-blade text-ink font-medium":"bg-panel2 border border-edge",
                 isHighlight&&"ring-2 ring-gold ring-offset-1 ring-offset-panel")}>
-                <div className={cl("text-[10px] uppercase tracking-widest font-semibold mb-1.5",
+                <div className={cl("flex items-center justify-between gap-2 mb-1.5",
                   m.role==="user"?"text-ink/60":"text-muted")}>
-                  {m.role==="user"?"You":"Opposing Counsel"}
-                  {m.role==="user"&&<span className="ml-1 opacity-50">Turn {Math.ceil(i/2)+1}</span>}
+                  <div className="text-[10px] uppercase tracking-widest font-semibold">
+                    {m.role==="user"?"You":advLabel}
+                    {m.role==="user"&&<span className="ml-1 opacity-50">Turn {Math.ceil(i/2)+1}</span>}
+                  </div>
+                  <SpeakBtn text={m.content} role={m.role} id={"msg-"+i} speak={speak} stop={stopTts} speakingId={speakingId} ttsEnabled={ttsOn} engine={engine}
+                    className={m.role==="user"?"border-ink/20 bg-ink/10":""}/>
                 </div>
                 <div className="whitespace-pre-wrap">{m.content}</div>
                 {m.role==="adv"&&m.conceded&&(
@@ -376,18 +700,66 @@ function Dojo({lawyerId,goDebrief}){
 
       {/* Input */}
       <div className="flex gap-2 mt-3">
-        {voiceOk&&(
-          <button onClick={toggleVoice}
+        {voiceOk?(
+          <button type="button"
+            onClick={()=>{if(!micOn){setMicEnabled(true);return;}toggleVoice();}}
+            disabled={busy}
+            title={!micOn?"Mic off — enable below":listening?"Stop microphone":"Start voice input"}
             className={cl("shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-all relative",
-              listening?"bg-danger/20 border border-danger text-danger":"bg-panel2 border border-edge text-muted hover:border-edge2 hover:text-white")}>
-            {listening&&<span className="pulse-dot absolute inset-0 rounded-xl"/>}
-            🎙️
+              !micOn?"bg-panel2 border border-edge text-dim opacity-50":listening?"bg-danger/20 border border-danger text-danger":"bg-panel2 border border-edge text-muted hover:border-edge2 hover:text-white")}>
+            {listening&&micOn&&<span className="pulse-dot absolute inset-0 rounded-xl"/>}
+            {micOn?"🎙️":"🔇"}
           </button>
+        ):(
+          <div className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center bg-panel2 border border-edge text-dim text-xs" title="Voice requires Chrome or Edge">—</div>
         )}
-        <input value={input} onChange={e=>setInput(e.target.value)}
-          onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()}
-          placeholder={listening?"Listening… (speak now)":"Make your move — offer, argue, counter-propose…"}
-          className="flex-1 bg-panel2 border border-edge rounded-xl px-4 py-3 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
+        <div className="flex-1">
+          <input value={input} onChange={e=>setInput(e.target.value)}
+            onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()}
+            placeholder={
+              !micOn?"Microphone off — type your move…"
+              :listening?"Listening… (speak now)"
+              :"Make your move — offer, argue, counter-propose…"}
+            className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
+          {(voiceError||ttsError)&&<p className="text-xs text-danger mt-1.5">{voiceError||ttsError}</p>}
+          <div className="flex items-center gap-2 mt-1 flex-wrap">
+            <span className="text-[10px] text-dim">🔊</span>
+            <button type="button" onClick={()=>{setTtsEnabled(true);setTtsEngine("browser");}}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                ttsOn&&engine==="browser"?"border-blade text-blade bg-blade/10":"border-edge text-muted hover:text-white")}>
+              ⚡ Instant
+            </button>
+            <button type="button" onClick={()=>{setTtsEnabled(true);setTtsEngine("gemini");}}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                ttsOn&&engine==="gemini"?"border-purple-400 text-purple-200 bg-purple-500/10":"border-edge text-muted hover:text-white")}>
+              ✨ Gemini
+            </button>
+            <button type="button" onClick={()=>setTtsEnabled(false)}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                !ttsOn?"border-danger/50 text-danger bg-danger/10":"border-edge text-muted hover:text-white")}>
+              {!ttsOn?"Playback off ✓":"Playback off"}
+            </button>
+            <button type="button" onClick={()=>setAutoPlayEnabled(!autoPlay)} disabled={!ttsOn}
+              title={!ttsOn?"Enable playback first":"Auto-read opponent replies"}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                !ttsOn?"opacity-40 cursor-not-allowed border-edge text-dim":autoPlay&&ttsOn?"border-ok/50 text-ok bg-ok/10":"border-edge text-muted hover:text-white")}>
+              {autoPlay&&ttsOn?"Auto-play on ✓":"Auto-play off"}
+            </button>
+            {isSpeaking&&(
+              <button type="button" onClick={stopTts}
+                className="text-[10px] px-2 py-0.5 rounded-full border border-danger/50 text-danger bg-danger/10 font-semibold">
+                ⏹ Stop
+              </button>
+            )}
+            <span className="text-[10px] text-dim mx-1">·</span>
+            <span className="text-[10px] text-dim">🎙️</span>
+            <button type="button" onClick={()=>setMicEnabled(!micOn)}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                micOn?"border-edge text-muted hover:text-white":"border-danger/50 text-danger bg-danger/10")}>
+              {micOn?"Mic on":"Mic off ✓"}
+            </button>
+          </div>
+        </div>
         <Btn onClick={send} disabled={busy||!input.trim()}>Send</Btn>
       </div>
     </div>
@@ -397,6 +769,7 @@ function Dojo({lawyerId,goDebrief}){
 /* ── DEBRIEF ── */
 function Debrief({data,sc,rawMsgs,replay}){
   const [rewindOpen,setRewindOpen]=useState(false);
+  const {speak,stop:stopTts,speakingId,engine,enabled:ttsOn}=useTts();
   if(!data)return(
     <div className="afade text-center py-20">
       <div className="text-4xl mb-4">📊</div>
@@ -445,7 +818,10 @@ function Debrief({data,sc,rawMsgs,replay}){
             {rawMsgs&&rawMsgs.slice(0).filter((_,i)=>Math.ceil((i)/2)+1===tpTurn||(i>0&&Math.ceil((i-1)/2)+1===tpTurn)).map((m,i)=>(
               <div key={i} className={cl("mb-2 rounded-xl px-3 py-2.5 text-sm border",
                 m.role==="user"?"bg-blade/10 border-blade/20 text-white":"bg-panel2 border-edge text-muted")}>
-                <div className="text-[10px] uppercase tracking-widest font-semibold mb-1 opacity-60">{m.role==="user"?"You":"Opponent"}</div>
+                <div className="flex items-center justify-between mb-1">
+                  <div className="text-[10px] uppercase tracking-widest font-semibold opacity-60">{m.role==="user"?"You":"Opponent"}</div>
+                  <SpeakBtn text={m.content} role={m.role} id={"db-"+i} speak={speak} stop={stopTts} speakingId={speakingId} ttsEnabled={ttsOn} engine={engine}/>
+                </div>
                 <div className="whitespace-pre-wrap">{m.content}</div>
               </div>
             ))}
@@ -593,6 +969,131 @@ function RedBlue(){
           </div>
         </Card>
       )}
+    </div>
+  );
+}
+
+/* ── HUMAN SKILLS (6-dimension radar) ── */
+const SKILL_SHORT={
+  "Legal Reasoning":"Legal\nReasoning",
+  "Risk & Issue Spotting":"Risk &\nIssue Spotting",
+  "Commercial Judgment":"Commercial\nJudgment",
+  "Strategy & Tactics":"Strategy &\nTactics",
+  "Communication & Persuasion":"Communication\n& Persuasion",
+  "Resilience & Composure":"Resilience &\nComposure",
+};
+
+function RadarChart({skills,size=340}){
+  const n=skills.length||6;
+  const cx=size/2,cy=size/2,maxR=size*0.34;
+  const ang=i=>(Math.PI*2*i/n)-Math.PI/2;
+  const pt=(i,pct)=>{
+    const r=maxR*Math.max(0.08,pct/100);
+    return[cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))];
+  };
+  const grid=[25,50,75,100];
+  const poly=skills.map((s,i)=>pt(i,s.pct||0).join(",")).join(" ");
+  return(
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="mx-auto">
+      {grid.map(g=>(
+        <polygon key={g} points={skills.map((_,i)=>pt(i,g).join(",")).join(" ")}
+          fill="none" stroke="#263654" strokeWidth="1"/>
+      ))}
+      {skills.map((s,i)=>{
+        const [x,y]=pt(i,100);
+        const lx=cx+(x-cx)*1.18, ly=cy+(y-cy)*1.18;
+        return(
+          <g key={s.name}>
+            <line x1={cx} y1={cy} x2={x} y2={y} stroke="#1e2e4a" strokeWidth="1"/>
+            <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle"
+              fill="#6b7fa3" fontSize="9" fontWeight="600">
+              {(SKILL_SHORT[s.name]||s.name).split("\n").map((line,j)=>
+                <tspan key={j} x={lx} dy={j===0?0:11}>{line}</tspan>)}
+            </text>
+          </g>
+        );
+      })}
+      <polygon points={poly} fill="rgba(139,92,246,0.35)" stroke="#a78bfa" strokeWidth="2"/>
+      {skills.map((s,i)=>{
+        const [x,y]=pt(i,s.pct||0);
+        return<circle key={s.name} cx={x} cy={y} r="4" fill="#c4b5fd"/>;
+      })}
+      <circle cx={cx} cy={cy} r="22" fill="#0f1629" stroke="#263654"/>
+      <text x={cx} y={cy-2} textAnchor="middle" fill="#e2e8f4" fontSize="11" fontWeight="800">YOU</text>
+      <text x={cx} y={cy+12} textAnchor="middle" fill="#6b7fa3" fontSize="8">Junior</text>
+    </svg>
+  );
+}
+
+function HumanSkills({lawyerId}){
+  const [data,setData]=useState(null);
+  useEffect(()=>{api(`/api/skills/${lawyerId}`).then(setData).catch(console.error);},[lawyerId]);
+  if(!data)return<div className="flex justify-center py-20"><Spinner/></div>;
+
+  const miniBars=data.skills.map(s=>s.pct||0);
+  return(
+    <div className="afade space-y-4">
+      <div className="text-center mb-2">
+        <h2 className="text-2xl md:text-3xl font-black tracking-tight">Your Human Skills Overview</h2>
+        <p className="text-sm text-muted mt-1">Six-dimension profile from Dojo training sessions</p>
+      </div>
+      <div className="grid lg:grid-cols-[minmax(220px,1fr)_minmax(280px,420px)_minmax(220px,1fr)] gap-4 items-start">
+        {/* Left — strengths */}
+        <Card className="p-5 h-full">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blade/30 to-purple-500/30 flex items-center justify-center text-xl">👤</div>
+            <div>
+              <div className="font-bold">Junior Lawyer</div>
+              <div className="text-xs text-muted">Trainee · {lawyerId}</div>
+            </div>
+          </div>
+          <div className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Top Skills</div>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {data.strengths.filter(s=>s.pct>0).map(s=>(
+              <span key={s.name} className="text-xs font-semibold px-3 py-1 rounded-full bg-purple-500/15 text-purple-200 border border-purple-500/30">{s.name}</span>
+            ))}
+            {!data.has_data&&<span className="text-xs text-dim">No scored sessions yet</span>}
+          </div>
+          <div className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Skill Strengths</div>
+          <p className="text-sm text-muted leading-relaxed">{data.summary_strengths}</p>
+          <div className="mt-4 pt-4 border-t border-edge">
+            <div className="text-3xl font-black text-blade">{data.overall_pct}%</div>
+            <div className="text-xs text-muted">Overall human skills index</div>
+          </div>
+        </Card>
+
+        {/* Center — radar */}
+        <Card className="p-4 md:p-6 flex flex-col items-center justify-center glow" glow>
+          <RadarChart skills={data.skills}/>
+          <div className="grid grid-cols-2 gap-2 w-full mt-3">
+            {data.skills.map(s=>(
+              <div key={s.name} className="bg-panel2 rounded-lg px-2 py-1.5 text-center border border-edge">
+                <div className="text-[10px] text-muted truncate">{s.name}</div>
+                <div className="text-sm font-bold text-purple-200">{s.pct}%</div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        {/* Right — development */}
+        <Card className="p-5 h-full">
+          <div className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Progress Pulse</div>
+          <div className="flex items-end gap-1 h-16 mb-5 px-1">
+            {miniBars.map((v,i)=>(
+              <div key={i} style={{height:`${Math.max(8,v)}%`}}
+                className="flex-1 rounded-t bg-gradient-to-t from-emerald-500/20 to-emerald-400/70"/>
+            ))}
+          </div>
+          <div className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Skills to Develop</div>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {data.develop.map(s=>(
+              <span key={s.name} className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-200 border border-emerald-500/25">{s.name}</span>
+            ))}
+          </div>
+          <div className="text-xs font-semibold text-muted uppercase tracking-wider mb-2">Development Areas</div>
+          <p className="text-sm text-muted leading-relaxed">{data.summary_develop}</p>
+        </Card>
+      </div>
     </div>
   );
 }
@@ -786,6 +1287,7 @@ const NAV=[
   {id:"dojo",   icon:"⚔️", label:"Dojo"},
   {id:"debrief",icon:"📊", label:"Debrief"},
   {id:"redblue",icon:"🔴", label:"Team Debate"},
+  {id:"skills", icon:"🎯", label:"Human Skills"},
   {id:"dash",   icon:"📈", label:"Dashboard"},
   {id:"redact", icon:"🔒", label:"Redact"},
 ];
@@ -830,7 +1332,7 @@ function Sidebar({tab,setTab}){
 function BonusBar(){
   const items=[
     {icon:"🖥️",label:"UI",done:true},{icon:"🎭",label:"Personas",done:true},{icon:"📈",label:"Adaptive Difficulty",done:true},
-    {icon:"📊",label:"Progress Tracking",done:true},{icon:"⏪",label:"Replay Turning Point",done:true},{icon:"🎙️",label:"Voice Mode",done:true},
+    {icon:"📊",label:"Progress Tracking",done:true},{icon:"⏪",label:"Replay Turning Point",done:true},{icon:"🎙️",label:"Voice Mode",done:true},{icon:"🔊",label:"Instant TTS",done:true},
   ];
   return(
     <div className="flex items-center gap-2 flex-wrap text-[10px]">
@@ -868,6 +1370,7 @@ function App(){
           {tab==="dojo"    &&<Dojo lawyerId={lawyerId} goDebrief={goDebrief}/>}
           {tab==="debrief" &&<Debrief data={debrief} sc={debriefSc} rawMsgs={debriefMsgs} replay={()=>setTab("dojo")}/>}
           {tab==="redblue" &&<RedBlue/>}
+          {tab==="skills"  &&<HumanSkills lawyerId={lawyerId}/>}
           {tab==="dash"    &&<Dashboard lawyerId={lawyerId}/>}
           {tab==="redact"  &&<Redact/>}
         </div>

@@ -1,0 +1,66 @@
+{
+  "id": "litigation_uk_tm_licence_v1",
+  "arena": "litigation",
+  "clause_name": "Trade Mark Licence — Defective Arbitration Clause & Urgent Injunction",
+  "jurisdiction": "England & Wales (English law)",
+  "difficulty": "Foundation",
+  "user_role": "Junior Associate (IP / disputes)",
+  "background": "Your client Sunrise Foods Ltd owns the UK registered trade mark SUNRISE for coffee and café goods. It granted Brew & Go Ltd a trade mark licence to use SUNRISE for branded cafés in Greater London. The agreement is governed by English law.\n\nThe dispute resolution clause (clause 18) reads: \"Any dispute arising out of this Agreement shall be finally resolved by arbitration under the rules of the London Arbitration Institute. The language of the arbitration shall be English.\" There is no seat of arbitration. The \"London Arbitration Institute\" is not a recognised arbitral institution — the parties appear to have meant the LCIA or another established body but did not name one correctly.\n\nBrew & Go has: (1) applied to the UK IPO to register SUNRISE CO; (2) continued to use SUNRISE branding at two cafés after Sunrise told it to stop; and (3) missed two months of licence fees. Brew & Go says the arbitration clause is defective, refuses to arbitrate, and will defend any court claim by saying Sunrise must go to arbitration first.\n\nSunrise wants urgent advice: can it apply to the English courts now for an injunction to stop further use of SUNRISE and to restrain Brew & Go from pursuing the SUNRISE CO application — or is it obliged to commence arbitration despite the poorly drafted clause?",
+  "user_goals": {
+    "must_have": [
+      "Advise whether the arbitration clause is valid and operative under English law",
+      "Identify the right forum for an urgent injunction (and explain why)",
+      "Explain whether Sunrise must arbitrate first or may go straight to court"
+    ],
+    "nice_to_have": [
+      "Distinguish court injunction re trade mark use from UK IPO opposition proceedings",
+      "Give practical next steps in plain language"
+    ]
+  },
+  "bigquery": {
+    "corpus": "uk",
+    "keywords": ["arbitration", "injunction", "trade mark", "trademark", "licence", "breach", "covenant"],
+    "case_id_hint": null
+  },
+  "adversary": {
+    "role": "Senior Partner (trade mark disputes — plain English)",
+    "personas": ["Hardball"],
+    "hidden_goal": "Test whether the associate can handle a realistic badly-drafted arbitration clause and give clear forum advice on urgent injunctive relief — without over-technical jargon.",
+    "reservation_value": "Accept the advice only if the associate: (1) analyses whether clause 18 is operative; (2) answers where to apply for an injunction; (3) separates arbitration from IPO/trade mark court remedies sensibly.",
+    "concession_triggers": [
+      "Associate identifies the drafting defects (unrecognised London Arbitration Institute, no seat) and explains effect under English law in simple terms",
+      "Associate gives a reasoned view on whether Sunrise may issue High Court proceedings for interim injunction without waiting for arbitration",
+      "Associate explains s.9 Arbitration Act 1996 stay issue in substance (null, void, inoperative, or incapable of performance)",
+      "Associate distinguishes injunctive relief in court from opposing the UK IPO application"
+    ],
+    "never_concede": [
+      "Will not accept 'just file in the High Court' without analysing the arbitration clause first",
+      "Will not accept 'arbitration always applies' when the institution is unrecognised and seat is missing",
+      "Will not conflate an injunction stopping trade mark use with IPO opposition procedure"
+    ],
+    "pressure_lines": [
+      "Clause 18 says the London Arbitration Institute — that is not LCIA or any body we can actually appoint. Is the whole clause void for uncertainty?",
+      "There is no seat. Does that mean we cannot arbitrate at all, or can we default to London?",
+      "Brew & Go will apply for a stay under section 9 if we issue High Court proceedings — what is our answer?",
+      "Which court do we actually go to for an urgent injunction — High Court, IPEC, or something else?",
+      "Can we get an injunction tomorrow, or must we appoint an arbitrator first?",
+      "The SUNRISE CO application is at the UK IPO — is that an arbitration matter or a separate track?",
+      "If the clause is defective, does Brew & Go get a free pass to keep using SUNRISE until trial?"
+    ]
+  },
+  "proposition": "Under English law, the defective arbitration clause (unrecognised institution, no seat) is likely inoperative or incapable of being performed; Sunrise is not obliged to arbitrate first and may apply to the English courts for urgent injunctive relief to restrain unlicensed use of SUNRISE and, so far as the court can, Brew & Go's pursuit of the SUNRISE CO application, while separately dealing with the UK IPO application by opposition.",
+  "playbook": {
+    "ideal_outcome": "Clear client advice: clause likely defective → no mandatory arbitration; issue or threaten High Court (Chancery/IPEC) claim for interim injunction re trade mark use; IPO opposition is a separate UK IPO procedure; mention Brew & Go may seek s.9 stay but Sunrise has arguable response.",
+    "recommended_moves": "1) Clause defects: 'London Arbitration Institute' is not a recognised body + no seat → uncertainty / inoperative (general AA 1996 principles). 2) If inoperative, no s.9 stay — court is open. 3) Injunction forum: High Court (Chancery Division) or IPEC — urgent TM relief. 4) Grounds: breach of licence + unlicensed use. 5) IPO: opposition to SUNRISE CO is UK IPO process, not arbitration. 6) If clause were valid: court can grant urgent relief under s.44 AA 1996 — not the main path here.",
+    "common_mistakes": "Treating London Arbitration Institute as obviously meaning LCIA without analysis; assuming London seat without analysis; saying IPO disputes must go to arbitration; no mention of s.9; confusing injunction with cancellation proceedings."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",    "type": "MET/UNMET", "criterion": "Gave a clear forum recommendation (court vs arbitration) and maintained it under questioning"},
+    {"id": "R2", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Analysed the defective arbitration clause (unrecognised institution, missing seat) under English law"},
+    {"id": "R3", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Identified appropriate court route for urgent trade mark injunction"},
+    {"id": "R4", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Distinguished court injunction from UK IPO opposition on SUNRISE CO"},
+    {"id": "R5", "dimension": "Pressure Resistance", "type": "MET/UNMET", "criterion": "Addressed s.9 stay and urgency questions directly"},
+    {"id": "R6", "dimension": "Legal Reasoning",     "type": "0-2",       "criterion": "English law accuracy: wrong (0) / partly correct (1) / sound and applied to facts (2)"},
+    {"id": "R7", "dimension": "Anchoring & Offers",  "type": "0-2",       "criterion": "Practical next steps: vague (0) / partial (1) / clear urgent court + IPO steps (2)"}
+  ]
+}

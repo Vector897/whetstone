@@ -9,8 +9,10 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from . import config, state, db, llm
+from . import skills as skills_profile
+from . import tts as gemini_tts
 from .engines import adversary, scoring, redteam, desensitize
-from .data import cellar, edgar, bigquery as bq
+from .data import cellar, edgar, bigquery as bq, bigquery_litigation
 
 # ── App setup ─────────────────────────────────────────────────────────────────
 
@@ -69,8 +71,16 @@ def demo_image():
 def health():
     return {
         "ok": True,
-        "key_configured": bool(config.OPENROUTER_API_KEY),
+        "key_configured": bool(
+            config.GEMINI_API_KEY or config.OPENROUTER_API_KEY or config.GCP_PROJECT
+        ),
         "corpus_size": db.corpus_count(),
+        "voice": {
+            "gemini_configured": bool(config.GEMINI_API_KEY),
+            "tts_model": config.TTS_MODEL,
+            "tts_voice_user": config.TTS_VOICE_USER,
+            "tts_voice_adv": config.TTS_VOICE_ADV,
+        },
         "gcp": {
             "project": config.GCP_PROJECT or None,
             "vertex_ai": llm.vertex_available(),
@@ -78,6 +88,17 @@ def health():
             "judge_model": config.JUDGE_MODEL,
             "vertex_location": config.VERTEX_LOCATION,
         },
+    }
+
+
+@app.get("/api/voice/status")
+def voice_status():
+    return {
+        "ready": bool(config.GEMINI_API_KEY),
+        "tts_model": config.TTS_MODEL,
+        "tts_voice_user": config.TTS_VOICE_USER,
+        "tts_voice_adv": config.TTS_VOICE_ADV,
+        "hint": None if config.GEMINI_API_KEY else "Set GEMINI_API_KEY in .env for Gemini TTS.",
     }
 
 
@@ -92,7 +113,7 @@ def list_scenarios():
             "user_role": d.get("user_role"), "user_goals": d.get("user_goals"),
             "jurisdiction": d.get("jurisdiction"),
         })
-    return sorted(out, key=lambda x: {"negotiation_table": 0, "hot_seat": 1, "difficult_client": 2}.get(x.get("arena",""), 9))
+    return sorted(out, key=lambda x: {"negotiation_table": 0, "litigation": 1, "hot_seat": 2, "difficult_client": 3}.get(x.get("arena",""), 9))
 
 
 # ── Session ───────────────────────────────────────────────────────────────────
@@ -107,10 +128,16 @@ class StartReq(BaseModel):
 @app.post("/api/session")
 def start_session(req: StartReq):
     sc = load_scenario(req.scenario_id)
-    s = state.new_session(req.scenario_id, sc, req.lawyer_id,
-                          persona=req.persona, difficulty=req.difficulty)
+    s = state.new_session(
+        req.scenario_id, sc, req.lawyer_id,
+        persona=req.persona, difficulty=req.difficulty,
+    )
+    bq_context = None
+    if sc.get("arena") == "litigation":
+        bq_context = bigquery_litigation.get_litigation_context(sc, s["id"])
+        s["bq_context"] = bq_context
     state.save(s)
-    return {
+    payload = {
         "session_id": s["id"],
         "difficulty": s["difficulty"],
         "persona": s["persona"],
@@ -121,6 +148,9 @@ def start_session(req: StartReq):
             "jurisdiction": sc.get("jurisdiction"),
         },
     }
+    if bq_context:
+        payload["bq_context"] = bq_context
+    return payload
 
 
 class TurnReq(BaseModel):
@@ -138,7 +168,12 @@ def turn(req: TurnReq):
         raise HTTPException(404, "Session not found")
     if s["finished"]:
         raise HTTPException(400, "Session already finished — start a new one")
-    result = adversary.respond(s, req.message)
+    try:
+        result = adversary.respond(s, req.message)
+    except RuntimeError as exc:
+        raise HTTPException(502, f"LLM error: {exc}") from exc
+    except ValueError as exc:
+        raise HTTPException(502, f"LLM response error: {exc}") from exc
     state.save(s)
     return result
 
@@ -197,6 +232,24 @@ def redteam_grade(req: DebugReq):
     return redteam.grade_debug(sc, req.transcript, req.finding)
 
 
+# ── Voice (Gemini TTS) ───────────────────────────────────────────────────────
+
+class TtsReq(BaseModel):
+    text: str
+    role: str = "adv"  # "user" | "adv"
+
+
+@app.post("/api/tts")
+def text_to_speech(req: TtsReq):
+    if not req.text.strip():
+        raise HTTPException(400, "Empty text")
+    try:
+        wav, mime = gemini_tts.synthesize(req.text, role=req.role)
+    except RuntimeError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    return Response(content=wav, media_type=mime)
+
+
 # ── Desensitisation ───────────────────────────────────────────────────────────
 
 class DesensReq(BaseModel):
@@ -219,6 +272,12 @@ def dashboard(lawyer_id: str):
         "coach_notes": state.get_coach_notes(lawyer_id),
         "recommended_difficulty": db.recommended_difficulty(lawyer_id),
     }
+
+
+@app.get("/api/skills/{lawyer_id}")
+def human_skills(lawyer_id: str):
+    progress = state.get_progress(lawyer_id)
+    return skills_profile.human_skills_profile(lawyer_id, progress)
 
 
 class NoteReq(BaseModel):
@@ -273,3 +332,11 @@ def cellar_get(key: str):
 @app.get("/api/cellar/scenario/{scenario_id}")
 def cellar_for_scenario(scenario_id: str):
     return cellar.get_scenario_laws(scenario_id)
+
+
+@app.get("/api/bigquery/litigation/{scenario_id}")
+def bq_litigation_for_scenario(scenario_id: str):
+    sc = load_scenario(scenario_id)
+    if sc.get("arena") != "litigation":
+        raise HTTPException(400, "Scenario is not a litigation arena")
+    return bigquery_litigation.get_litigation_context(sc)

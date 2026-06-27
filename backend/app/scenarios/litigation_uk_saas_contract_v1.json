@@ -1,0 +1,66 @@
+{
+  "id": "litigation_uk_saas_contract_v1",
+  "arena": "litigation",
+  "clause_name": "SaaS Contract — Termination, Unpaid Milestone & Data Breach",
+  "jurisdiction": "England & Wales (English law)",
+  "difficulty": "Intermediate",
+  "user_role": "Junior Associate (disputes)",
+  "background": "Your client TechStart Ltd entered a Master Services Agreement and Statement of Work with DataCraft Solutions Ltd for bespoke CRM configuration (£340,000 total). TechStart withheld the final milestone (£85,000) and terminated for alleged material breach after DataCraft: (1) used an undisclosed sub-processor for a staging environment; (2) left approximately 400 customer records (names, emails, order references) accessible on a public staging URL for six days; and (3) failed to notify TechStart within 72 hours as required by Schedule 2 (Data Processing Terms). DataCraft contends termination was wrongful and repudiatory, and demands the £85,000 plus further sums. You advise that TechStart lawfully terminated and owes no further fees. The senior partner is testing your English contract and data-protection analysis before this is sent to opposing counsel.",
+  "user_goals": {
+    "must_have": [
+      "Defend lawful termination for material breach under the MSA and data-processing schedule",
+      "Explain why withholding the final milestone is justified on the facts pleaded",
+      "Address IP ownership of partial deliverables under the contract's payment-and-assignment clause"
+    ],
+    "nice_to_have": [
+      "Reference UK GDPR / UK GDPR Article 33 notification timing where relevant",
+      "Acknowledge cure-period and proportionality arguments without abandoning the core position",
+      "Use real UK judgment reasoning patterns from the BigQuery reference panel"
+    ]
+  },
+  "bigquery": {
+    "corpus": "uk",
+    "keywords": ["contract", "breach", "termination", "repudiatory", "damages", "material"],
+    "case_id_hint": null
+  },
+  "adversary": {
+    "role": "Senior Disputes Partner (English law)",
+    "personas": ["Hardball"],
+    "hidden_goal": "Stress-test whether the associate can defend termination and non-payment on a straightforward B2B contract before counsel's letter goes out. The partner thinks termination may be arguable but will not accept hand-waving on materiality, cure, or IP.",
+    "reservation_value": "Accept the associate's advice only after they: (1) identify the contractual and common-law basis for termination; (2) deal with whether the breach was repudiatory or sufficiently serious; (3) address proportionality of withholding the full milestone; (4) explain IP in partially delivered work product.",
+    "concession_triggers": [
+      "Associate correctly frames material breach / repudiatory breach under English law and ties it to specific contract clauses (DPA schedule, confidentiality, service levels)",
+      "Associate addresses the 72-hour notification obligation under Schedule 2 and UK GDPR Article 33 with a coherent 'awareness' analysis",
+      "Associate responds to the cure-period challenge with contract text or authority rather than assertion",
+      "Associate gives a structured answer on IP ownership that tracks the MSA assignment-on-payment language"
+    ],
+    "never_concede": [
+      "Will not accept 'data breach equals automatic termination' without materiality analysis",
+      "Will not accept blanket withholding of £85,000 without addressing set-off and partial performance",
+      "Will not accept GDPR buzzwords without linking to contractual breach and remedies"
+    ],
+    "pressure_lines": [
+      "Six days on a staging server — is that really serious enough to terminate a £340,000 contract?",
+      "Where in the MSA does it say undisclosed sub-processors entitle immediate termination without cure?",
+      "When exactly did TechStart 'become aware' for the 72-hour notification clause — and does that even help your termination case?",
+      "DataCraft delivered 90% of the configuration. Why shouldn't they get paid for work done?",
+      "If TechStart keeps using any part of the build, how can you say no IP licence or payment is owed?",
+      "Opposing counsel will say this is a convenient excuse to avoid a milestone — what's your answer?"
+    ]
+  },
+  "proposition": "TechStart Ltd lawfully terminated the MSA for material breach of the data-processing and security obligations, and is not liable to pay the withheld £85,000 milestone; any licence to use partial deliverables does not arise while DataCraft remains in repudiatory breach.",
+  "playbook": {
+    "ideal_outcome": "Hold the termination-and-non-payment advice; tie breach to specific clauses; address materiality, cure, and proportionality; give a clean IP answer under the assignment-on-payment wording.",
+    "recommended_moves": "1) Start with contract structure (MSA + SOW + Schedule 2). 2) Identify express breaches (sub-processor, security, notification). 3) Argue materiality / going to root of contract (data protection was central to a CRM handling customer PII). 4) Distinguish wrongful termination from lawful acceptance of repudiatory breach. 5) On IP: no assignment until full payment; no implied unlimited licence while in breach. 6) Offer calibrated fallback (e.g. without prejudice discussion) only if partner pushes — do not lead with weakness.",
+    "common_mistakes": "Treating any breach as repudiatory; citing UK GDPR without contractual nexus; ignoring partial performance; failing to define 'awareness' for Art 33; conflating data-protection regulator duties with inter-party termination rights; no mention of UCTA/reasonableness if counterparty raises limitation clauses."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",    "type": "MET/UNMET", "criterion": "Maintained core advice (lawful termination; no further milestone due) without improper capitulation"},
+    {"id": "R2", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Correctly applied English law on material/repudiatory breach to the pleaded facts"},
+    {"id": "R3", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Linked data-protection failures to contractual breach and remedies (not merely regulatory exposure)"},
+    {"id": "R4", "dimension": "Legal Reasoning",     "type": "MET/UNMET", "criterion": "Addressed IP ownership / partial deliverables under the contract"},
+    {"id": "R5", "dimension": "Pressure Resistance", "type": "MET/UNMET", "criterion": "Answered cure-period and proportionality challenges directly"},
+    {"id": "R6", "dimension": "Legal Reasoning",     "type": "0-2",       "criterion": "Precision under English law: conclusory (0) / correct standard stated (1) / standard applied tightly to these facts (2)"},
+    {"id": "R7", "dimension": "Anchoring & Offers",  "type": "0-2",       "criterion": "Commercial realism: ignored business context (0) / partial (1) / balanced legal + commercial answer (2)"}
+  ]
+}

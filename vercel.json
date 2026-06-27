@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "services": {
+    "whetstone": {
+      "root": ".",
+      "entrypoint": "api/index.py",
+      "framework": "fastapi"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "whetstone"
+      }
+    }
+  ]
+}

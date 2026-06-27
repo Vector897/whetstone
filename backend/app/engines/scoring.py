@@ -92,8 +92,8 @@ SCORING GUIDE for dimension_scores:
         {"role": "system", "content": sys},
         {"role": "user", "content": "Full transcript:\n\n" + _transcript_text(session)},
     ]
-    result = llm.chat_json(msg, model=config.JUDGE_MODEL, temperature=0.15, max_tokens=3000,
-                           retries=2)
+    result = llm.chat_json(msg, model=config.JUDGE_MODEL, temperature=0.15, max_tokens=4096,
+                           retries=3)
     result = grounding.validate_score_output(result)               # schema guard + score clamp
     result = grounding.verify_scoring_quotes(result, session["transcript"])  # quote grounding
     session["finished"] = True
