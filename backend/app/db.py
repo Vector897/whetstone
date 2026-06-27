@@ -32,6 +32,16 @@ def init() -> None:
         persona     TEXT DEFAULT 'Hardball',
         difficulty  INTEGER DEFAULT 2
     );
+    """)
+    # Migrate existing DBs that predate the persona/difficulty columns
+    for col, coldef in [("persona", "TEXT DEFAULT 'Hardball'"),
+                        ("difficulty", "INTEGER DEFAULT 2")]:
+        try:
+            _conn().execute(f"ALTER TABLE sessions ADD COLUMN {col} {coldef}")
+            _conn().commit()
+        except Exception:
+            pass  # column already exists
+    _conn().executescript("""
     CREATE TABLE IF NOT EXISTS progress (
         lawyer_id   TEXT NOT NULL,
         dimension   TEXT NOT NULL,

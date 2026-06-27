@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from . import config, state, db, llm
@@ -45,6 +45,22 @@ def load_scenario(scenario_id: str) -> dict:
 @app.get("/")
 def index():
     return FileResponse(FRONTEND)
+
+
+@app.get("/intro.mp4")
+def intro_video():
+    path = FRONTEND.parent / "intro.mp4"
+    if path.exists():
+        return FileResponse(str(path), media_type="video/mp4")
+    return Response(status_code=404)
+
+
+@app.get("/demo.png")
+def demo_image():
+    path = FRONTEND.parent / "demo.png"
+    if path.exists():
+        return FileResponse(str(path), media_type="image/png")
+    return Response(status_code=404)
 
 
 # ── Health & meta ─────────────────────────────────────────────────────────────

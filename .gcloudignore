@@ -1,0 +1,34 @@
+.gcloudignore
+.git/
+.gitignore
+# Python virtual environments — the WinError 1920 crash source
+.venv/
+venv/
+pdf_env/
+__pycache__/
+*.pyc
+*.pyd
+*.egg-info/
+# Large data files
+data/whetstone.db
+data/raw/
+data/cache/
+*.parquet
+*.sqlite
+*.db
+# Dev-only
+.claude/
+.vscode/
+.idea/
+# Team files (not needed in container)
+合同模版文件库/
+thesis/
+outputs/
+scripts/
+tests/
+0608/
+W2/
+.kaggle_ref/
+# Docs
+*.md
+*.pdf
