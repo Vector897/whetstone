@@ -3,6 +3,7 @@ All prompts in English.
 """
 from __future__ import annotations
 from .. import llm, config
+from . import grounding
 
 PERSONA_DESC = {
     "Hardball":   "Direct, aggressive. Uses blunt pressure lines ('standard clause', 'non-negotiable'). Rarely volunteers concessions. Every position is stated as final until genuinely earned.",
@@ -181,17 +182,38 @@ def respond(session: dict, user_msg: str) -> dict:
     history.append({"role": "user", "content": user_msg})
 
     out      = llm.chat_json(history, model=config.ADVERSARY_MODEL, temperature=0.75, max_tokens=800)
+    out      = grounding.validate_adversary_output(out)        # schema guard
     reply    = out.get("reply", "")
     conceded = bool(out.get("conceded"))
     gate     = None
 
     if conceded:
-        gate = _referee(sc, user_msg, out.get("trigger_claimed", ""), difficulty)
-        if not gate.get("earned"):
+        claimed  = out.get("trigger_claimed", "")
+        triggers = sc["adversary"].get("concession_triggers", [])
+
+        # trigger validation: claimed trigger must match a known trigger
+        if not grounding.trigger_is_valid(claimed, triggers):
             conceded = False
             reply = (reply.rstrip() +
-                     "\n\n[That said — you haven't given me a compelling enough reason to move on this. My position stands.]")
+                     "\n\n[That said — I need a stronger basis than that. My position stands.]")
             out["concession_detail"] = ""
+            gate = {"earned": False, "reason": "Claimed trigger did not match any valid concession condition.",
+                    "_grounding": "trigger_validation_failed"}
+        else:
+            # self-consistency referee: 3 independent calls, majority vote
+            gate = grounding.majority_vote(
+                _referee,
+                args=(sc, user_msg, claimed, difficulty),
+                kwargs={},
+                n=3,
+                key="earned",
+            )
+            gate = grounding.validate_referee_output(gate)
+            if not gate.get("earned"):
+                conceded = False
+                reply = (reply.rstrip() +
+                         "\n\n[That said — you haven't given me a compelling enough reason to move on this. My position stands.]")
+                out["concession_detail"] = ""
 
     session["turn"] += 1
     session["transcript"].append({"role": "user", "content": user_msg})
