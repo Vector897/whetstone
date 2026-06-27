@@ -8,9 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from . import config, state, db
+from . import config, state, db, llm
 from .engines import adversary, scoring, redteam, desensitize
-from .data import cellar, edgar
+from .data import cellar, edgar, bigquery as bq
 
 # ── App setup ─────────────────────────────────────────────────────────────────
 
@@ -24,6 +24,7 @@ FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
 @app.on_event("startup")
 def startup():
     db.init()
+    bq.ensure_table()   # no-op if GCP_PROJECT not set
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -54,6 +55,13 @@ def health():
         "ok": True,
         "key_configured": bool(config.OPENROUTER_API_KEY),
         "corpus_size": db.corpus_count(),
+        "gcp": {
+            "project": config.GCP_PROJECT or None,
+            "vertex_ai": llm.vertex_available(),
+            "bigquery": bq.active(),
+            "judge_model": config.JUDGE_MODEL,
+            "vertex_location": config.VERTEX_LOCATION,
+        },
     }
 
 
@@ -215,7 +223,9 @@ def add_note(req: NoteReq):
 
 @app.get("/api/corpus/search")
 def corpus_search(clause_type: str = "liability_cap", limit: int = 5):
-    return {"results": db.corpus_search(clause_type, limit)}
+    # Prefer BigQuery when GCP is configured, fall back to SQLite
+    results = bq.search(clause_type, limit) or db.corpus_search(clause_type, limit)
+    return {"results": results, "source": "bigquery" if bq.active() else "sqlite"}
 
 
 @app.post("/api/corpus/build/edgar")
