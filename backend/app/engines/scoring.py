@@ -3,6 +3,7 @@ All output in English.
 """
 from __future__ import annotations
 from .. import llm, config
+from . import grounding
 
 
 def _transcript_text(session: dict) -> str:
@@ -93,6 +94,8 @@ SCORING GUIDE for dimension_scores:
     ]
     result = llm.chat_json(msg, model=config.JUDGE_MODEL, temperature=0.15, max_tokens=4096,
                            retries=3)
+    result = grounding.validate_score_output(result)               # schema guard + score clamp
+    result = grounding.verify_scoring_quotes(result, session["transcript"])  # quote grounding
     session["finished"] = True
     session["score"] = result
     return result
