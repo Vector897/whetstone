@@ -434,6 +434,13 @@ function Dojo({lawyerId,goDebrief}){
   const [micOn,setMicOn]=useState(()=>{
     try{return localStorage.getItem("whetstone_mic_on")!=="0";}catch(_){return true;}
   });
+  const [autoPlay,setAutoPlay]=useState(()=>{
+    try{return localStorage.getItem("whetstone_autoplay")!=="0";}catch(_){return true;}
+  });
+  const setAutoPlayEnabled=(on)=>{
+    setAutoPlay(on);
+    try{localStorage.setItem("whetstone_autoplay",on?"1":"0");}catch(_){}
+  };
 
   useEffect(()=>{api("/api/scenarios").then(setScenarios).catch(console.error);},[]);
   useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});},[msgs]);
@@ -456,8 +463,17 @@ function Dojo({lawyerId,goDebrief}){
     setMsgs(x=>[...x,{role:"user",content:m}]);
     try{
       const r=await api("/api/turn",{session_id:sessionId,message:m});
-      setMsgs(x=>[...x,{role:"adv",content:r.reply,...r}]);
-    }catch(e){setMsgs(x=>[...x,{role:"adv",content:"[Error] "+(e.message||e)}]);}
+      const reply=r.reply||"";
+      setMsgs(x=>[...x,{role:"adv",content:reply,...r}]);
+      setBusy(false);
+      if(ttsOn&&autoPlay&&reply.trim()&&!reply.startsWith("[Error]")){
+        speak(reply,"adv","auto-"+Date.now());
+      }
+      return;
+    }catch(e){
+      const err="[Error] "+(e.message||e);
+      setMsgs(x=>[...x,{role:"adv",content:err}]);
+    }
     setBusy(false);
   };
 
@@ -690,8 +706,7 @@ function Dojo({lawyerId,goDebrief}){
             disabled={busy}
             title={!micOn?"Mic off — enable below":listening?"Stop microphone":"Start voice input"}
             className={cl("shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-all relative",
-              !micOn?"bg-panel2 border border-edge text-dim opacity-50",
-              listening?"bg-danger/20 border border-danger text-danger":"bg-panel2 border border-edge text-muted hover:border-edge2 hover:text-white")}>
+              !micOn?"bg-panel2 border border-edge text-dim opacity-50":listening?"bg-danger/20 border border-danger text-danger":"bg-panel2 border border-edge text-muted hover:border-edge2 hover:text-white")}>
             {listening&&micOn&&<span className="pulse-dot absolute inset-0 rounded-xl"/>}
             {micOn?"🎙️":"🔇"}
           </button>
@@ -723,6 +738,12 @@ function Dojo({lawyerId,goDebrief}){
               className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
                 !ttsOn?"border-danger/50 text-danger bg-danger/10":"border-edge text-muted hover:text-white")}>
               {!ttsOn?"Playback off ✓":"Playback off"}
+            </button>
+            <button type="button" onClick={()=>setAutoPlayEnabled(!autoPlay)} disabled={!ttsOn}
+              title={!ttsOn?"Enable playback first":"Auto-read opponent replies"}
+              className={cl("text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors",
+                !ttsOn?"opacity-40 cursor-not-allowed border-edge text-dim":autoPlay&&ttsOn?"border-ok/50 text-ok bg-ok/10":"border-edge text-muted hover:text-white")}>
+              {autoPlay&&ttsOn?"Auto-play on ✓":"Auto-play off"}
             </button>
             {isSpeaking&&(
               <button type="button" onClick={stopTts}
