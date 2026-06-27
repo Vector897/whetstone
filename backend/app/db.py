@@ -32,6 +32,16 @@ def init() -> None:
         persona     TEXT DEFAULT 'Hardball',
         difficulty  INTEGER DEFAULT 2
     );
+    CREATE TABLE IF NOT EXISTS session_results (
+        id              INTEGER PRIMARY KEY AUTOINCREMENT,
+        lawyer_id       TEXT NOT NULL,
+        session_id      TEXT NOT NULL,
+        scenario_id     TEXT NOT NULL,
+        overall_score   REAL NOT NULL,
+        six_dim_scores  TEXT DEFAULT '{}',
+        dimension_scores TEXT DEFAULT '{}',
+        created_at      TEXT DEFAULT (datetime('now'))
+    );
     """)
     # Migrate existing DBs that predate the persona/difficulty columns
     for col, coldef in [("persona", "TEXT DEFAULT 'Hardball'"),
@@ -205,6 +215,49 @@ def overrides_get(session_id: str) -> list[dict]:
         "FROM score_overrides WHERE session_id=? ORDER BY created_at DESC",
         (session_id,)).fetchall()
     return [dict(r) for r in rows]
+
+
+def session_result_add(lawyer_id: str, session_id: str, scenario_id: str,
+                       overall_score: float, six_dim_scores: dict,
+                       dimension_scores: dict) -> None:
+    _conn().execute(
+        "INSERT INTO session_results "
+        "(lawyer_id, session_id, scenario_id, overall_score, six_dim_scores, dimension_scores) "
+        "VALUES (?,?,?,?,?,?)",
+        (lawyer_id, session_id, scenario_id, overall_score,
+         json.dumps(six_dim_scores), json.dumps(dimension_scores)))
+    _conn().commit()
+
+
+def growth_get(lawyer_id: str, limit: int = 20) -> dict:
+    """Return growth data: last N session overall scores + delta vs previous."""
+    rows = _conn().execute(
+        "SELECT session_id, scenario_id, overall_score, six_dim_scores, created_at "
+        "FROM session_results WHERE lawyer_id=? ORDER BY created_at DESC LIMIT ?",
+        (lawyer_id, limit)).fetchall()
+    history = [
+        {
+            "session_id": r["session_id"],
+            "scenario_id": r["scenario_id"],
+            "overall_score": r["overall_score"],
+            "six_dim_scores": json.loads(r["six_dim_scores"] or "{}"),
+            "created_at": r["created_at"],
+        }
+        for r in rows
+    ]
+    history.reverse()  # chronological order
+
+    current = history[-1]["overall_score"] if history else 0
+    previous = history[-2]["overall_score"] if len(history) >= 2 else None
+    delta_pct = round(((current - previous) / max(previous, 1)) * 100, 1) if previous is not None else None
+
+    return {
+        "history": history,
+        "current_score": current,
+        "previous_score": previous,
+        "delta_pct": delta_pct,
+        "sessions_count": len(history),
+    }
 
 
 def recommended_difficulty(lawyer_id: str) -> int:
