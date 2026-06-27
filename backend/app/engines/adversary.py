@@ -210,21 +210,36 @@ _SYS_BUILDERS = {
 
 def _referee(sc: dict, user_msg: str, claimed_trigger: str, difficulty: int) -> dict:
     triggers = "\n".join(f"  • {t}" for t in sc["adversary"].get("concession_triggers", []))
-    strictness = {1: "be fairly generous", 2: "apply standard scrutiny", 3: "be strict — require precise justification, not just a plausible argument"}
+    strictness = {
+        1: "be fairly generous — a reasonable attempt satisfies the trigger",
+        2: "apply standard scrutiny — the argument must clearly address the trigger",
+        3: "be strict — require precise, specific justification; general assertions are not enough",
+    }
     sys = f"""You are an independent referee in a legal training simulation.
 The opposing character claims the user's message satisfies a concession trigger. Verify independently.
-Do NOT award a concession just because the user sounds confident.
+Do NOT award a concession just because the user sounds confident or authoritative.
 Difficulty level {difficulty}/3: {strictness[difficulty]}.
 
-Triggers that would earn a concession:
+Concession triggers (any ONE of these, if genuinely satisfied, earns the concession):
 {triggers}
 
-Return ONLY JSON: {{"earned": true/false, "reason": "brief justification (1–2 sentences)"}}"""
+CHAIN-OF-THOUGHT REQUIRED — reason step by step before concluding:
+Step 1: Identify which specific trigger the user is claiming to have satisfied.
+Step 2: Quote the exact part of the user's message that allegedly satisfies it.
+Step 3: Evaluate whether that part meets the trigger's standard given the difficulty level.
+Step 4: State your conclusion.
+
+Return ONLY valid JSON:
+{{
+  "_reasoning": "Step 1: ... Step 2: ... Step 3: ... Step 4: ...",
+  "earned": true or false,
+  "reason": "one or two sentences summarising the conclusion"
+}}"""
     try:
         return llm.chat_json(
             [{"role": "system", "content": sys},
-             {"role": "user", "content": f"User said: {user_msg}\n\nClaimed trigger: {claimed_trigger}"}],
-            model=config.JUDGE_MODEL, temperature=0.0, max_tokens=200)
+             {"role": "user", "content": f"User said:\n{user_msg}\n\nClaimed trigger: {claimed_trigger}"}],
+            model=config.JUDGE_MODEL, temperature=0.0, max_tokens=600)
     except Exception:  # noqa: BLE001
         return {"earned": False, "reason": "Referee unavailable — conservative default: not earned."}
 

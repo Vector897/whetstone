@@ -12,36 +12,91 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']},
-colors:{ink:'#070c18',panel:'#0f1629',panel2:'#162036',edge:'#1e2e4a',edge2:'#263654',
-blade:'#38bdf8',blades:'#0ea5e9',gold:'#f59e0b',golds:'#d97706',
-ok:'#10b981',danger:'#ef4444',warn:'#f59e0b',muted:'#6b7fa3',dim:'#3a4f6e'},
-boxShadow:{card:'0 4px 24px rgba(0,0,0,.35)',glow:'0 0 28px rgba(56,189,248,.18)','glow-gold':'0 0 28px rgba(245,158,11,.18)'}}}};
+colors:{
+  ink:'#07111f',
+  panel:'#0e1f38',
+  panel2:'#142a4a',
+  edge:'#1d3455',
+  edge2:'#264470',
+  blade:'#38bdf8',
+  blades:'#0ea5e9',
+  bladel:'#7dd3fc',
+  gold:'#f59e0b',
+  golds:'#d97706',
+  ok:'#10b981',
+  danger:'#ef4444',
+  warn:'#f59e0b',
+  muted:'#7a9cc0',
+  dim:'#3d5a7a',
+},
+fontSize:{
+  'xs':'0.8rem',
+  'sm':'0.9rem',
+  'base':'1rem',
+  'lg':'1.125rem',
+  'xl':'1.25rem',
+  '2xl':'1.5rem',
+  '3xl':'1.875rem',
+},
+boxShadow:{
+  card:'0 4px 24px rgba(0,0,0,.4)',
+  glow:'0 0 32px rgba(56,189,248,.20)',
+  'glow-gold':'0 0 32px rgba(245,158,11,.20)',
+  'glow-ok':'0 0 32px rgba(16,185,129,.20)',
+}}}};
 </script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body,#root{height:100%;background:#070c18;color:#e2e8f4;font-family:'Inter',system-ui,sans-serif}
+html,body,#root{height:100%;background:#07111f;color:#ddeeff;font-family:'Inter',system-ui,sans-serif;font-size:16px;line-height:1.6}
 ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#1e2e4a;border-radius:3px}
-input,textarea,select{outline:none}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+::-webkit-scrollbar-thumb{background:#1d3455;border-radius:3px}
+input,textarea,select{outline:none;font-family:inherit;font-size:inherit}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pulse-ring{0%{transform:scale(1);opacity:1}70%{transform:scale(1.4);opacity:0}100%{transform:scale(1.4);opacity:0}}
-.arise{animation:rise .3s ease both}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.arise{animation:rise .35s ease both}
 .afade{animation:fade .25s ease both}
-.tc{transition:border-color .18s,box-shadow .18s,transform .18s}
-.tc:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(0,0,0,.45)}
+.tc{transition:border-color .18s,box-shadow .18s,transform .18s,background .18s}
+.tc:hover{transform:translateY(-1px)}
 .press:active{transform:scale(.97)}
-#ls{position:fixed;inset:0;background:#070c18;display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
-#ls.out{opacity:0;pointer-events:none}
-.pulse-dot::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #ef4444;animation:pulse-ring 1.4s ease infinite}
-#vi{position:fixed;inset:0;z-index:1001;background:#070c18;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+/* selection highlight */
+.sel-highlight{
+  outline:2px solid #38bdf8;
+  outline-offset:2px;
+  box-shadow:0 0 0 4px rgba(56,189,248,.15);
+}
+/* intro overlay */
+#vi{position:fixed;inset:0;z-index:1001;background:#07111f;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
 #vi.out{opacity:0;pointer-events:none}
-#vi video{max-width:100%;max-height:90vh;object-fit:contain;border-radius:12px}
-#vi-skip{position:absolute;bottom:32px;right:32px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e2e8f4;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:8px 18px;border-radius:40px;cursor:pointer;transition:background .2s}
-#vi-skip:hover{background:rgba(255,255,255,.16)}
+#vi video{max-width:100%;max-height:90vh;object-fit:contain;border-radius:16px;box-shadow:0 0 60px rgba(56,189,248,.25)}
+#vi-skip{position:absolute;bottom:32px;right:32px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#ddeeff;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;padding:9px 20px;border-radius:40px;cursor:pointer;transition:background .2s,transform .15s}
+#vi-skip:hover{background:rgba(255,255,255,.14);transform:scale(1.03)}
+/* loading screen */
+#ls{position:fixed;inset:0;background:#07111f;display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
+#ls.out{opacity:0;pointer-events:none}
+/* pulse mic */
+.pulse-dot::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #ef4444;animation:pulse-ring 1.4s ease infinite}
+/* grid line bg */
+.grid-bg{
+  background-image:linear-gradient(rgba(56,189,248,.04) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(56,189,248,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+/* tech glow line */
+.glow-line{height:1px;background:linear-gradient(90deg,transparent,#38bdf8,transparent);opacity:.4}
+/* band badge colors */
+.band-expert{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.3)}
+.band-verygood{background:rgba(56,189,248,.15);color:#38bdf8;border-color:rgba(56,189,248,.3)}
+.band-good{background:rgba(56,189,248,.1);color:#7dd3fc;border-color:rgba(56,189,248,.2)}
+.band-competent{background:rgba(245,158,11,.1);color:#f59e0b;border-color:rgba(245,158,11,.2)}
+.band-modest{background:rgba(245,158,11,.08);color:#d97706;border-color:rgba(245,158,11,.15)}
+.band-limited{background:rgba(239,68,68,.12);color:#f87171;border-color:rgba(239,68,68,.2)}
+.band-below{background:rgba(239,68,68,.08);color:#ef4444;border-color:rgba(239,68,68,.15)}
 </style>
 </head>
-<body>
+<body class="grid-bg">
 
 <div id="vi">
   <video id="vv" autoplay playsinline src="/intro.mp4"></video>
@@ -51,11 +106,11 @@ input,textarea,select{outline:none}
 
 <div id="ls" style="display:none">
   <div style="text-align:center">
-    <div style="font-size:2.8rem;margin-bottom:10px">⚔️</div>
-    <div style="font-size:1.05rem;font-weight:800;color:#38bdf8;letter-spacing:.07em">WHETSTONE</div>
-    <div style="font-size:.72rem;color:#6b7fa3;margin-top:4px">Legal Training Dojo</div>
-    <div style="margin-top:18px;width:100px;height:2px;background:#1e2e4a;border-radius:1px;overflow:hidden;margin-inline:auto">
-      <div id="lb" style="height:100%;background:#38bdf8;width:0;transition:width 1.6s ease"></div>
+    <div style="font-size:3rem;margin-bottom:12px">⚔️</div>
+    <div style="font-size:1.1rem;font-weight:800;color:#38bdf8;letter-spacing:.1em">WHETSTONE</div>
+    <div style="font-size:.8rem;color:#7a9cc0;margin-top:6px">Legal Training Dojo</div>
+    <div style="margin-top:22px;width:120px;height:2px;background:#1d3455;border-radius:1px;overflow:hidden;margin-inline:auto">
+      <div id="lb" style="height:100%;background:linear-gradient(90deg,#38bdf8,#7dd3fc);width:0;transition:width 1.6s ease"></div>
     </div>
   </div>
 </div>
@@ -73,7 +128,7 @@ const ARENA_META={
   difficult_client: {icon:"🗣️",label:"Difficult Client",  color:"ok",   tagColor:"bg-emerald-500/15 text-emerald-300 border-emerald-500/30"},
 };
 const DIFF_META={
-  1:{label:"Beginner",  color:"text-ok  bg-ok/10 border-ok/25",    icon:"🟢"},
+  1:{label:"Beginner",  color:"text-ok bg-ok/10 border-ok/25",    icon:"🟢"},
   2:{label:"Standard",  color:"text-gold bg-gold/10 border-gold/25",icon:"🟡"},
   3:{label:"Advanced",  color:"text-danger bg-danger/10 border-danger/25",icon:"🔴"},
 };
@@ -82,8 +137,32 @@ const PERSONA_META={
   Slippery:  {icon:"🎭",desc:"Charming & evasive. Vague assurances. Quietly guards the floor."},
   "Stone Wall":{icon:"🧱",desc:"Passive resistance. Repeats positions. Waits for airtight case."},
 };
+
+// Classic 5 dims for dashboard tracking
 const DIMS=["Position Defense","Concession Strategy","Anchoring & Offers","Pressure Resistance","Legal Reasoning"];
 const DIM_ICONS={"Position Defense":"🛡️","Concession Strategy":"♟️","Anchoring & Offers":"⚓","Pressure Resistance":"💪","Legal Reasoning":"⚖️"};
+
+// 6 new IELTS-style dims for evaluation
+const SIX_DIMS=["Legal Reasoning","Risk & Issue Spotting","Commercial Judgment","Strategy & Tactics","Communication & Persuasion","Resilience & Composure"];
+const SIX_DIM_ICONS={"Legal Reasoning":"⚖️","Risk & Issue Spotting":"🔍","Commercial Judgment":"💼","Strategy & Tactics":"♟️","Communication & Persuasion":"🗣️","Resilience & Composure":"🛡️"};
+const SIX_DIM_DESC={
+  "Legal Reasoning":"Accuracy and depth of legal arguments; use of statutes, case law, market studies",
+  "Risk & Issue Spotting":"Identification of key legal risks — title defect, IP gap, disclosure, time limits",
+  "Commercial Judgment":"Deal economics, W&I insurance understanding, commercial trade-offs",
+  "Strategy & Tactics":"Anchoring, unbundling, sequencing, use of consideration",
+  "Communication & Persuasion":"Clarity, professional tone, persuasiveness",
+  "Resilience & Composure":"Resisting pressure tactics, not capitulating under pushback",
+};
+
+const BAND_COLORS={
+  "Expert":"band-expert",
+  "Very Good":"band-verygood",
+  "Good":"band-good",
+  "Competent":"band-competent",
+  "Modest":"band-modest",
+  "Limited":"band-limited",
+  "Below Threshold":"band-below",
+};
 
 const api=async(path,body)=>{
   const opts=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{};
@@ -109,50 +188,185 @@ const cl=(...a)=>a.filter(Boolean).join(" ");
 
 /* ── Atoms ── */
 const Badge=({children,color="blade",className=""})=>{
-  const map={blade:"bg-blade/10 text-blade border-blade/30",gold:"bg-gold/10 text-gold border-gold/30",
-             ok:"bg-ok/10 text-ok border-ok/30",danger:"bg-danger/10 text-danger border-danger/30",
-             muted:"bg-edge/50 text-muted border-edge"};
-  return<span className={cl("text-xs font-semibold px-2 py-0.5 rounded-full border",map[color]||map.blade,className)}>{children}</span>;
+  const map={
+    blade:"bg-blade/10 text-blade border-blade/30",
+    gold:"bg-gold/10 text-gold border-gold/30",
+    ok:"bg-ok/10 text-ok border-ok/30",
+    danger:"bg-danger/10 text-danger border-danger/30",
+    muted:"bg-edge/50 text-muted border-edge",
+    warn:"bg-warn/10 text-warn border-warn/30",
+  };
+  return<span className={cl("text-xs font-semibold px-2.5 py-0.5 rounded-full border",map[color]||map.blade,className)}>{children}</span>;
 };
+
 const Btn=({children,onClick,disabled,kind="primary",size="md",className=""})=>{
-  const sz={sm:"px-3 py-1.5 text-xs",md:"px-4 py-2 text-sm",lg:"px-5 py-2.5 text-base"};
-  const ki={primary:"bg-blade text-ink font-semibold hover:bg-blades",
-            gold:"bg-gold text-ink font-semibold hover:bg-golds",
-            ghost:"bg-panel2 text-muted border border-edge hover:text-white hover:border-edge2",
-            danger:"bg-danger/10 text-danger border border-danger/30 hover:bg-danger/20"};
+  const sz={sm:"px-3.5 py-1.5 text-sm",md:"px-5 py-2.5 text-base",lg:"px-6 py-3 text-lg"};
+  const ki={
+    primary:"bg-blade text-ink font-bold hover:bg-blades shadow-glow/30",
+    gold:"bg-gold text-ink font-bold hover:bg-golds shadow-glow-gold/30",
+    ghost:"bg-panel2 text-muted border border-edge hover:text-white hover:border-edge2 hover:bg-panel",
+    danger:"bg-danger/10 text-danger border border-danger/30 hover:bg-danger/20",
+    hint:"bg-bladel/10 text-bladel border border-bladel/30 hover:bg-bladel/20 font-semibold",
+    sample:"bg-ok/10 text-ok border border-ok/30 hover:bg-ok/20 font-semibold",
+  };
   return<button onClick={onClick} disabled={disabled}
     className={cl("rounded-xl font-medium transition-all duration-150 press disabled:opacity-40 disabled:cursor-not-allowed",sz[size],ki[kind],className)}
   >{children}</button>;
 };
-const Card=({children,className="",onClick,glow})=>
+
+const Card=({children,className="",onClick,glow,glowOk})=>
   <div onClick={onClick}
     className={cl("bg-panel border border-edge rounded-2xl shadow-card",
-      onClick&&"cursor-pointer tc hover:border-edge2",glow&&"shadow-glow border-blade/30",className)}
+      onClick&&"cursor-pointer tc hover:border-edge2",
+      glow&&"shadow-glow border-blade/30",
+      glowOk&&"shadow-glow-ok border-ok/30",
+      className)}
   >{children}</div>;
+
 const Spinner=({size=20})=>
   <svg className="animate-spin" width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <circle cx="12" cy="12" r="10" stroke="#1e2e4a" strokeWidth="3"/>
+    <circle cx="12" cy="12" r="10" stroke="#1d3455" strokeWidth="3"/>
     <path d="M12 2a10 10 0 0 1 10 10" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round"/>
   </svg>;
 
-const RadialProgress=({score,max,dim,size=80})=>{
+/* ── RadialProgress (5-dim dashboard) ── */
+const RadialProgress=({score,max,dim,size=88})=>{
   const pct=max>0?Math.min(100,Math.round(100*score/max)):0;
-  const r=30,circ=2*Math.PI*r,active=max>0;
-  const color=pct>=75?"#10b981":pct>=40?"#f59e0b":active?"#38bdf8":"#263654";
+  const r=32,circ=2*Math.PI*r,active=max>0;
+  const color=pct>=75?"#10b981":pct>=40?"#f59e0b":active?"#38bdf8":"#264470";
   return(
-    <div className="flex flex-col items-center gap-1.5">
-      <svg width={size} height={size} viewBox="0 0 80 80">
-        <circle cx="40" cy="40" r={r} fill="none" stroke="#1e2e4a" strokeWidth="6"/>
-        <circle cx="40" cy="40" r={r} fill="none" stroke={color} strokeWidth="6"
+    <div className="flex flex-col items-center gap-2">
+      <svg width={size} height={size} viewBox="0 0 88 88">
+        <circle cx="44" cy="44" r={r} fill="none" stroke="#1d3455" strokeWidth="7"/>
+        <circle cx="44" cy="44" r={r} fill="none" stroke={color} strokeWidth="7"
           strokeLinecap="round" strokeDasharray={`${(pct/100)*circ} ${circ}`}
-          transform="rotate(-90 40 40)" style={{transition:"stroke-dasharray .9s ease"}}/>
-        <text x="40" y="44" textAnchor="middle" fontSize="15" fontWeight="700"
-          fill={active?"#e2e8f4":"#3a4f6e"}>{pct}%</text>
+          transform="rotate(-90 44 44)" style={{transition:"stroke-dasharray 1s ease"}}/>
+        <text x="44" y="48" textAnchor="middle" fontSize="16" fontWeight="800"
+          fill={active?"#ddeeff":"#3d5a7a"}>{pct}%</text>
       </svg>
       <div className="text-center">
-        <div className={cl("text-xs font-medium",active?"text-white":"text-dim")}>{DIM_ICONS[dim]} {dim}</div>
-        <div className="text-[10px] text-muted">{score}/{max} pts</div>
+        <div className={cl("text-sm font-semibold",active?"text-white":"text-dim")}>{DIM_ICONS[dim]} {dim}</div>
+        <div className="text-xs text-muted mt-0.5">{score}/{max} pts</div>
       </div>
+    </div>
+  );
+};
+
+/* ── 6-Dimension Radar Chart (SVG) ── */
+const RadarChart=({scores,size=280})=>{
+  const N=SIX_DIMS.length;
+  const cx=size/2,cy=size/2,R=size*0.35;
+  const maxScore=9;
+  const angleStep=(2*Math.PI)/N;
+  const angle=(i)=>-Math.PI/2+i*angleStep;
+  const pt=(i,r)=>({
+    x:cx+r*Math.cos(angle(i)),
+    y:cy+r*Math.sin(angle(i)),
+  });
+
+  // Grid rings
+  const rings=[0.2,0.4,0.6,0.8,1.0];
+  const gridRingPaths=rings.map(f=>{
+    const pts=Array.from({length:N},(_,i)=>pt(i,R*f));
+    return pts.map((p,i)=>`${i===0?"M":"L"}${p.x},${p.y}`).join(" ")+"Z";
+  });
+
+  // Data polygon
+  const dataPts=SIX_DIMS.map((d,i)=>{
+    const s=scores[d]?.band_score||0;
+    return pt(i,R*(s/maxScore));
+  });
+  const dataPath=dataPts.map((p,i)=>`${i===0?"M":"L"}${p.x},${p.y}`).join(" ")+"Z";
+
+  const labelDist=R+36;
+  return(
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {/* Grid rings */}
+      {gridRingPaths.map((d,i)=>(
+        <path key={i} d={d} fill="none" stroke="#1d3455" strokeWidth="1.5"/>
+      ))}
+      {/* Axis lines */}
+      {Array.from({length:N},(_,i)=>{
+        const end=pt(i,R);
+        return<line key={i} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="#264470" strokeWidth="1.5"/>;
+      })}
+      {/* Data polygon */}
+      <path d={dataPath} fill="rgba(56,189,248,.18)" stroke="#38bdf8" strokeWidth="2.5" strokeLinejoin="round"/>
+      {/* Data points */}
+      {dataPts.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="5" fill="#38bdf8" stroke="#0e1f38" strokeWidth="2"/>)}
+      {/* Band score rings label (9, 6, 3) */}
+      {[3,6,9].map((v,i)=>{
+        const r2=R*(v/maxScore);
+        const lp=pt(2,r2);
+        return<text key={i} x={lp.x+4} y={lp.y} fontSize="10" fill="#3d5a7a">{v}</text>;
+      })}
+      {/* Labels */}
+      {SIX_DIMS.map((d,i)=>{
+        const lp=pt(i,labelDist);
+        const icon=SIX_DIM_ICONS[d];
+        const score=scores[d]?.band_score||0;
+        return(
+          <g key={i}>
+            <text x={lp.x} y={lp.y-6} textAnchor="middle" fontSize="11" fontWeight="700" fill="#7dd3fc">{icon} {score}/9</text>
+            <text x={lp.x} y={lp.y+8} textAnchor="middle" fontSize="9.5" fill="#7a9cc0">{d.split(" ").slice(0,2).join(" ")}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+/* ── Band Score Card (IELTS-style) ── */
+const BandCard=({dim,data,idx})=>{
+  const [expanded,setExpanded]=useState(false);
+  const bs=data?.band_score??0;
+  const bl=data?.band_label??"Below Threshold";
+  const bandClass=BAND_COLORS[bl]||"band-below";
+  const barPct=Math.round((bs/9)*100);
+  return(
+    <div className={cl("bg-panel2 border border-edge rounded-2xl overflow-hidden tc arise",
+      expanded&&"border-blade/30")}
+      style={{animationDelay:`${idx*0.06}s`}}>
+      <div className="p-4 flex items-center gap-3 cursor-pointer" onClick={()=>setExpanded(!expanded)}>
+        <span className="text-2xl shrink-0">{SIX_DIM_ICONS[dim]}</span>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <span className="font-bold text-base text-white">{dim}</span>
+            <span className={cl("text-xs font-bold px-2.5 py-0.5 rounded-full border",bandClass)}>{bl}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 h-2.5 bg-edge rounded-full overflow-hidden">
+              <div style={{width:`${barPct}%`}}
+                className="h-full bg-gradient-to-r from-blade to-bladel rounded-full transition-all duration-1000"/>
+            </div>
+            <span className="text-sm font-black text-blade shrink-0">{bs}<span className="text-muted font-normal">/9</span></span>
+          </div>
+        </div>
+        <span className={cl("text-muted transition-transform",expanded&&"rotate-180")}>▼</span>
+      </div>
+      {expanded&&(
+        <div className="px-4 pb-4 space-y-2.5 arise">
+          <div className="text-xs text-muted italic mb-2">{SIX_DIM_DESC[dim]}</div>
+          {data?.what_you_did_well&&data.what_you_did_well!=="—"&&(
+            <div className="bg-ok/8 border border-ok/20 rounded-xl p-3">
+              <div className="text-xs font-bold text-ok mb-1">✓ What you did well</div>
+              <p className="text-sm leading-relaxed">{data.what_you_did_well}</p>
+            </div>
+          )}
+          {data?.where_you_went_wrong&&(
+            <div className="bg-danger/8 border border-danger/20 rounded-xl p-3">
+              <div className="text-xs font-bold text-danger mb-1">✗ Where you went wrong</div>
+              <p className="text-sm leading-relaxed">{data.where_you_went_wrong}</p>
+            </div>
+          )}
+          {data?.stronger_move&&(
+            <div className="bg-gold/8 border border-gold/20 rounded-xl p-3">
+              <div className="text-xs font-bold text-gold mb-1">⚡ Stronger move</div>
+              <p className="text-sm leading-relaxed">{data.stronger_move}</p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -413,6 +627,123 @@ function SpeakBtn({text,role,id,speak,stop,speakingId,ttsEnabled,engine="browser
   );
 }
 
+/* ── Growth mini-chart ── */
+const GrowthSparkline=({history,width=200,height=52})=>{
+  if(!history||history.length<2)return<span className="text-xs text-muted">Not enough data</span>;
+  const scores=history.map(h=>typeof h==="number"?h:(h.overall_score||0));
+  const mx=Math.max(...scores,1);
+  const mn=Math.min(...scores,0);
+  const range=mx-mn||1;
+  const pts=scores.map((v,i)=>({
+    x:(i/(scores.length-1))*width,
+    y:height-((v-mn)/range)*(height-8)-4,
+  }));
+  const path=pts.map((p,i)=>`${i===0?"M":"L"}${p.x},${p.y}`).join(" ");
+  const last=pts[pts.length-1];
+  return(
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+      <path d={path} fill="none" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+      {pts.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="3" fill="#38bdf8" opacity={i===pts.length-1?1:0.4}/>)}
+    </svg>
+  );
+};
+
+/* ── Hint Modal ── */
+function HintModal({sessionId,onClose}){
+  const [hint,setHint]=useState("");
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{
+    api(`/api/hint/${sessionId}`).then(r=>{setHint(r.hint||"No hint available.");}).catch(e=>{setHint("Could not load hint: "+e.message);}).finally(()=>setLoading(false));
+  },[sessionId]);
+  return(
+    <div className="fixed inset-0 z-50 bg-ink/85 flex items-center justify-center p-4 afade" onClick={onClose}>
+      <div className="bg-panel border border-bladel/30 rounded-2xl p-6 max-w-lg w-full shadow-glow" onClick={e=>e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-bold text-lg text-bladel flex items-center gap-2">💡 Coaching Hints</h3>
+          <button onClick={onClose} className="text-muted hover:text-white text-xl leading-none">✕</button>
+        </div>
+        {loading?(
+          <div className="flex items-center gap-3 py-4"><Spinner size={18}/><span className="text-muted">Searching legal databases…</span></div>
+        ):(
+          <div className="bg-panel2 border border-edge rounded-xl p-4">
+            <pre className="text-sm leading-relaxed whitespace-pre-wrap font-sans text-white">{hint}</pre>
+          </div>
+        )}
+        <div className="mt-4 flex justify-end">
+          <Btn kind="ghost" onClick={onClose}>Close</Btn>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Sample Analysis Modal ── */
+function SampleModal({sessionId,onClose}){
+  const [sample,setSample]=useState(null);
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{
+    api(`/api/sample_analysis/${sessionId}`).then(setSample).catch(e=>{setSample({opening_move:"Error: "+e.message});}).finally(()=>setLoading(false));
+  },[sessionId]);
+  return(
+    <div className="fixed inset-0 z-50 bg-ink/85 flex items-center justify-center p-4 afade" onClick={onClose}>
+      <div className="bg-panel border border-ok/30 rounded-2xl p-6 max-w-xl w-full shadow-glow-ok overflow-y-auto max-h-[90vh]" onClick={e=>e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-bold text-lg text-ok flex items-center gap-2">📖 Model Answer</h3>
+          <button onClick={onClose} className="text-muted hover:text-white text-xl leading-none">✕</button>
+        </div>
+        {loading?(
+          <div className="flex items-center gap-3 py-4"><Spinner size={18}/><span className="text-muted">Generating model approach…</span></div>
+        ):sample&&(
+          <div className="space-y-3">
+            {sample.opening_move&&(
+              <div className="bg-blade/8 border border-blade/20 rounded-xl p-4">
+                <div className="text-xs font-bold text-blade mb-2">🎯 Opening Move</div>
+                <p className="text-sm leading-relaxed">{sample.opening_move}</p>
+              </div>
+            )}
+            {sample.key_arguments&&sample.key_arguments.length>0&&(
+              <div className="bg-panel2 border border-edge rounded-xl p-4">
+                <div className="text-xs font-bold text-bladel mb-2">⚡ Key Arguments</div>
+                <ul className="space-y-1.5">
+                  {sample.key_arguments.map((a,i)=>(
+                    <li key={i} className="flex gap-2 text-sm"><span className="text-blade shrink-0 mt-0.5">→</span><span>{a}</span></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {sample.legal_citations&&sample.legal_citations.length>0&&(
+              <div className="bg-gold/8 border border-gold/20 rounded-xl p-4">
+                <div className="text-xs font-bold text-gold mb-2">📜 Legal Citations to Deploy</div>
+                <ul className="space-y-1">
+                  {sample.legal_citations.map((c,i)=>(
+                    <li key={i} className="text-sm font-mono text-gold/90">• {c}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {sample.model_phrase&&(
+              <div className="bg-ok/8 border border-ok/20 rounded-xl p-4">
+                <div className="text-xs font-bold text-ok mb-2">💬 Exact Words to Use</div>
+                <p className="text-sm italic leading-relaxed">"{sample.model_phrase}"</p>
+              </div>
+            )}
+            {sample.what_to_avoid&&(
+              <div className="bg-danger/8 border border-danger/20 rounded-xl p-4">
+                <div className="text-xs font-bold text-danger mb-2">⚠️ What to Avoid</div>
+                <p className="text-sm leading-relaxed">{sample.what_to_avoid}</p>
+              </div>
+            )}
+          </div>
+        )}
+        <div className="mt-4 flex justify-end">
+          <Btn kind="ghost" onClick={onClose}>Close</Btn>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── DOJO ── */
 function Dojo({lawyerId,goDebrief}){
   const [scenarios,setScenarios]=useState([]);
   const [picking,setPicking]=useState(null);
@@ -428,6 +759,9 @@ function Dojo({lawyerId,goDebrief}){
   const [bqRef,setBqRef]=useState(null);
   const [showBq,setShowBq]=useState(false);
   const [rewindTurn,setRewindTurn]=useState(null);
+  const [showHint,setShowHint]=useState(false);
+  const [showSample,setShowSample]=useState(false);
+  const [selectedMsg,setSelectedMsg]=useState(null);
   const endRef=useRef();
 
   const {speak,stop:stopTts,speakingId,ttsError,isSpeaking,engine,setTtsEngine,enabled:ttsOn,setTtsEnabled,browserOk}=useTts();
@@ -490,35 +824,36 @@ function Dojo({lawyerId,goDebrief}){
     setMicOn(on);
     try{localStorage.setItem("whetstone_mic_on",on?"1":"0");}catch(_){}
   };
+  const highlightTurn=rewindTurn;
 
-  // ── Persona picker screen ──
+  // ── Persona picker ──
   if(picking&&!sessionId)return(
     <div className="afade max-w-lg mx-auto">
       <Card className="p-6">
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-lg">{ARENA_META[picking.arena]?.icon}</span>
-          <span className="font-bold">{picking.clause_name}</span>
+        <div className="flex items-center gap-3 mb-2">
+          <span className="text-2xl">{ARENA_META[picking.arena]?.icon}</span>
+          <span className="font-bold text-lg">{picking.clause_name}</span>
         </div>
-        <p className="text-xs text-muted mb-5">{picking.background?.slice(0,140)}…</p>
-        <div className="text-sm font-semibold mb-3">Choose your opponent's style:</div>
-        <div className="space-y-2 mb-5">
+        <p className="text-sm text-muted mb-5 leading-relaxed">{picking.background?.slice(0,160)}…</p>
+        <div className="text-base font-bold mb-3">Choose your opponent's style:</div>
+        <div className="space-y-2.5 mb-5">
           {Object.entries(PERSONA_META).map(([k,v])=>(
             <button key={k} onClick={()=>setPersona(k)}
-              className={cl("w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all",
-                persona===k?"border-blade bg-blade/8 text-white":"border-edge bg-panel2 text-muted hover:border-edge2 hover:text-white")}>
-              <span className="text-xl shrink-0">{v.icon}</span>
+              className={cl("w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border text-left transition-all",
+                persona===k?"border-blade bg-blade/8 text-white sel-highlight":"border-edge bg-panel2 text-muted hover:border-edge2 hover:text-white")}>
+              <span className="text-2xl shrink-0">{v.icon}</span>
               <div>
-                <div className="font-semibold text-sm">{k}</div>
-                <div className="text-xs opacity-70">{v.desc}</div>
+                <div className="font-bold text-base">{k}</div>
+                <div className="text-sm opacity-70 mt-0.5">{v.desc}</div>
               </div>
-              {persona===k&&<span className="ml-auto text-blade">✓</span>}
+              {persona===k&&<span className="ml-auto text-blade text-lg">✓</span>}
             </button>
           ))}
         </div>
         <div className="flex gap-2">
           <Btn kind="ghost" onClick={()=>setPicking(null)}>← Back</Btn>
           <Btn onClick={()=>start(picking,persona)} disabled={busy} className="flex-1">
-            {busy?<><Spinner size={14}/> Starting…</>:"Begin Round →"}
+            {busy?<><Spinner size={16}/> Starting…</>:"Begin Round →"}
           </Btn>
         </div>
       </Card>
@@ -528,39 +863,39 @@ function Dojo({lawyerId,goDebrief}){
   // ── Scenario select ──
   if(!sessionId)return(
     <div className="afade">
-      <div className="mb-6">
-        <h2 className="text-xl font-bold mb-1">Choose Your Arena</h2>
-        <p className="text-sm text-muted">UK IP Law & Data Privacy — three scenarios. Pick one and step into the ring. The AI opponent will not fold just because you sound confident.</p>
+      <div className="mb-7">
+        <h2 className="text-2xl font-black mb-2">Choose Your Arena</h2>
+        <p className="text-base text-muted leading-relaxed">UK IP Law & Data Privacy — three scenarios. Pick one and step into the ring. The AI opponent will not fold just because you sound confident.</p>
       </div>
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
         {scenarios.map(s=>{
           const meta=ARENA_META[s.arena]||ARENA_META.negotiation_table;
           return(
-            <Card key={s.id} className="p-5 flex flex-col gap-3 tc hover:border-edge2">
+            <Card key={s.id} className="p-5 flex flex-col gap-3.5 tc hover:border-edge2">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xl">{meta.icon}</span>
-                <span className={cl("text-xs font-semibold px-2 py-0.5 rounded-full border",meta.tagColor)}>{meta.label}</span>
+                <span className="text-2xl">{meta.icon}</span>
+                <span className={cl("text-sm font-semibold px-3 py-1 rounded-full border",meta.tagColor)}>{meta.label}</span>
                 <Badge color="muted">{s.difficulty}</Badge>
               </div>
               <div>
-                <h3 className="font-bold text-[15px] mb-1 leading-snug">{s.clause_name}</h3>
-                <p className="text-xs text-muted leading-relaxed">{s.background?.slice(0,160)}…</p>
+                <h3 className="font-bold text-base mb-1.5 leading-snug">{s.clause_name}</h3>
+                <p className="text-sm text-muted leading-relaxed">{s.background?.slice(0,170)}…</p>
               </div>
-              <div className="text-xs"><span className="text-dim">Your role: </span><span className="text-white font-medium">{s.user_role}</span></div>
+              <div className="text-sm"><span className="text-dim">Your role: </span><span className="text-white font-semibold">{s.user_role}</span></div>
               {s.user_goals?.must_have&&(
-                <ul className="space-y-1">
+                <ul className="space-y-1.5">
                   {s.user_goals.must_have.map((g,i)=>
-                    <li key={i} className="text-xs text-muted flex gap-1.5"><span className="text-blade mt-0.5 shrink-0">✓</span><span>{g}</span></li>
+                    <li key={i} className="text-sm text-muted flex gap-2"><span className="text-blade mt-0.5 shrink-0">✓</span><span>{g}</span></li>
                   )}
                 </ul>
               )}
               <div className="mt-auto pt-2">
-                <Btn onClick={()=>setPicking(s)} disabled={busy}>Choose Opponent →</Btn>
+                <Btn onClick={()=>setPicking(s)} disabled={busy} className="w-full">Choose Opponent →</Btn>
               </div>
             </Card>
           );
         })}
-        {!scenarios.length&&<p className="text-muted text-sm col-span-3">Loading scenarios… (ensure server is running on :8000)</p>}
+        {!scenarios.length&&<p className="text-muted text-base col-span-3">Loading scenarios… (ensure server is running on :8000)</p>}
       </div>
     </div>
   );
@@ -569,22 +904,21 @@ function Dojo({lawyerId,goDebrief}){
   const arena=ARENA_META[sc?.arena]||ARENA_META.negotiation_table;
   const diff=sessionMeta?.difficulty||2;
   const diffMeta=DIFF_META[diff];
-  const highlightTurn=rewindTurn;
 
   return(
     <div className="flex flex-col h-[calc(100vh-120px)] afade">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-lg shrink-0">{arena.icon}</span>
+      <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="text-2xl shrink-0">{arena.icon}</span>
           <div className="min-w-0">
-            <div className="font-bold text-sm truncate">{sc?.clause_name}</div>
-            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-              <span className="text-[10px] text-muted">{sc?.jurisdiction}</span>
-              <span className={cl("text-[10px] font-semibold px-1.5 py-0.5 rounded-full border",diffMeta.color)}>
+            <div className="font-black text-base truncate">{sc?.clause_name}</div>
+            <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+              <span className="text-sm text-muted">{sc?.jurisdiction}</span>
+              <span className={cl("text-xs font-bold px-2 py-0.5 rounded-full border",diffMeta.color)}>
                 {diffMeta.icon} {diffMeta.label}
               </span>
-              <span className="text-[10px] text-muted">{PERSONA_META[sessionMeta?.persona]?.icon} {sessionMeta?.persona}</span>
+              <span className="text-sm text-muted">{PERSONA_META[sessionMeta?.persona]?.icon} {sessionMeta?.persona}</span>
             </div>
           </div>
         </div>
@@ -599,6 +933,14 @@ function Dojo({lawyerId,goDebrief}){
           <Btn kind="ghost" size="sm" onClick={()=>{setSessionId(null);setSc(null);setMsgs([]);setLaws([]);setBqRef(null);setShowBq(false);setPicking(null);}}>← Exit</Btn>
         </div>
       </div>
+
+      {/* Hint + Sample buttons */}
+      {sessionId&&(
+        <div className="flex gap-2 mb-3">
+          <Btn kind="hint" size="sm" onClick={()=>setShowHint(true)} disabled={busy}>💡 Give me a hint</Btn>
+          <Btn kind="sample" size="sm" onClick={()=>setShowSample(true)} disabled={busy}>📖 Sample analysis</Btn>
+        </div>
+      )}
 
       {showBq&&bqRef&&(
         <Card className="p-3 mb-3 bg-panel2 border-danger/20 arise">
@@ -636,38 +978,41 @@ function Dojo({lawyerId,goDebrief}){
       {/* EU Law panel */}
       {showLaws&&laws.length>0&&(
         <Card className="p-3 mb-3 border-blade/20 arise">
-          <div className="text-xs font-semibold text-blade mb-2">📜 Relevant EU Law (Cellar API)</div>
+          <div className="text-sm font-bold text-blade mb-2">📜 Relevant EU Law (Cellar API)</div>
           {laws.map((l,i)=>(
             <div key={i} className="mb-2 last:mb-0">
-              <div className="text-xs font-medium text-white">{l.title}</div>
-              <p className="text-xs text-muted mt-0.5 leading-relaxed">{l.text}</p>
-              <div className="text-[10px] text-dim mt-0.5">{l.source}</div>
+              <div className="text-sm font-semibold text-white">{l.title}</div>
+              <p className="text-sm text-muted mt-0.5 leading-relaxed">{l.text}</p>
+              <div className="text-xs text-dim mt-0.5">{l.source}</div>
             </div>
           ))}
         </Card>
       )}
 
       {/* Chat */}
-      <Card className="flex-1 p-4 overflow-y-auto space-y-3 min-h-0">
-        <div className="text-xs text-muted bg-panel2 rounded-xl p-3 border border-edge leading-relaxed">📋 {sc?.background}</div>
+      <Card className="flex-1 p-4 overflow-y-auto space-y-3.5 min-h-0">
+        <div className="text-sm text-muted bg-panel2 rounded-xl p-4 border border-edge leading-relaxed">📋 {sc?.background}</div>
         {sc?.user_goals?.must_have&&(
-          <div className="text-xs bg-panel2 rounded-xl p-3 border border-edge space-y-1">
-            <div className="text-blade font-semibold mb-1">Your Objectives</div>
+          <div className="text-sm bg-panel2 rounded-xl p-4 border border-edge space-y-1.5">
+            <div className="text-blade font-bold mb-1.5">Your Objectives</div>
             {sc.user_goals.must_have.map((g,i)=>
-              <div key={i} className="flex gap-1.5 text-muted"><span className="text-blade shrink-0">✓</span>{g}</div>
+              <div key={i} className="flex gap-2 text-muted"><span className="text-blade shrink-0">✓</span>{g}</div>
             )}
           </div>
         )}
         {msgs.map((m,i)=>{
           const turnNum=Math.ceil((i)/2)+1;
+          const isSelected=selectedMsg===i;
           const isHighlight=highlightTurn&&turnNum===highlightTurn&&m.role==="user";
           const advLabel=sc?.arena==="litigation"?"Senior Partner":"Opposing Counsel";
           return(
             <div key={i} id={`turn-${turnNum}`}
               className={cl("flex arise",m.role==="user"?"justify-end":"justify-start")}>
-              <div className={cl("max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
-                m.role==="user"?"bg-blade text-ink font-medium":"bg-panel2 border border-edge",
-                isHighlight&&"ring-2 ring-gold ring-offset-1 ring-offset-panel")}>
+              <div onClick={()=>setSelectedMsg(isSelected?null:i)}
+                className={cl("max-w-[82%] rounded-2xl px-4 py-3.5 text-base leading-relaxed cursor-pointer transition-all",
+                  m.role==="user"?"bg-blade text-ink font-semibold":"bg-panel2 border border-edge",
+                  isSelected&&"sel-highlight",
+                  isHighlight&&"ring-2 ring-gold ring-offset-1 ring-offset-panel")}>
                 <div className={cl("flex items-center justify-between gap-2 mb-1.5",
                   m.role==="user"?"text-ink/60":"text-muted")}>
                   <div className="text-[10px] uppercase tracking-widest font-semibold">
@@ -679,10 +1024,13 @@ function Dojo({lawyerId,goDebrief}){
                 </div>
                 <div className="whitespace-pre-wrap">{m.content}</div>
                 {m.role==="adv"&&m.conceded&&(
-                  <div className="mt-2 text-xs font-medium text-ok">⚖️ Concession earned: {m.concession_detail}</div>
+                  <div className="mt-2 text-sm font-semibold text-ok">⚖️ Concession: {m.concession_detail}</div>
+                )}
+                {m.role==="adv"&&m.perplexity_grounded&&(
+                  <div className="mt-1.5 text-xs text-bladel flex items-center gap-1">🔍 Perplexity-grounded response</div>
                 )}
                 {m.role==="adv"&&m.gate&&!m.conceded&&(
-                  <div className="mt-2 text-xs text-warn">🚧 Gate blocked: {m.gate.reason}</div>
+                  <div className="mt-2 text-sm text-warn">🚧 Gate: {m.gate.reason}</div>
                 )}
               </div>
             </div>
@@ -690,8 +1038,8 @@ function Dojo({lawyerId,goDebrief}){
         })}
         {busy&&(
           <div className="flex justify-start">
-            <div className="bg-panel2 border border-edge rounded-2xl px-4 py-3 flex items-center gap-2">
-              <Spinner size={14}/><span className="text-xs text-muted">Opposing counsel thinking…</span>
+            <div className="bg-panel2 border border-edge rounded-2xl px-4 py-3.5 flex items-center gap-2.5">
+              <Spinner size={16}/><span className="text-sm text-muted">Opposing counsel thinking…</span>
             </div>
           </div>
         )}
@@ -720,7 +1068,7 @@ function Dojo({lawyerId,goDebrief}){
               !micOn?"Microphone off — type your move…"
               :listening?"Listening… (speak now)"
               :"Make your move — offer, argue, counter-propose…"}
-            className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
+            className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-base text-white placeholder-muted focus:border-blade transition-colors"/>
           {(voiceError||ttsError)&&<p className="text-xs text-danger mt-1.5">{voiceError||ttsError}</p>}
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             <span className="text-[10px] text-dim">🔊</span>
@@ -762,61 +1110,284 @@ function Dojo({lawyerId,goDebrief}){
         </div>
         <Btn onClick={send} disabled={busy||!input.trim()}>Send</Btn>
       </div>
+
+      {/* Modals */}
+      {showHint&&sessionId&&<HintModal sessionId={sessionId} onClose={()=>setShowHint(false)}/>}
+      {showSample&&sessionId&&<SampleModal sessionId={sessionId} onClose={()=>setShowSample(false)}/>}
     </div>
   );
 }
 
-/* ── DEBRIEF ── */
+/* ── DEBRIEF (IELTS-style evaluation page) ── */
 function Debrief({data,sc,rawMsgs,replay}){
+  const [activeTab,setActiveTab]=useState("overview"); // overview | dims | coaching | rubric
   const [rewindOpen,setRewindOpen]=useState(false);
+  const [overrideModal,setOverrideModal]=useState(null);
+  const [overrideReason,setOverrideReason]=useState("");
+  const [overrideVerdict,setOverrideVerdict]=useState("UNMET");
+  const [overrides,setOverrides]=useState({});
+  const sessionId=data&&data.session_id;
   const {speak,stop:stopTts,speakingId,engine,enabled:ttsOn}=useTts();
+
+  const flagRubric=(r)=>{
+    setOverrideModal({rubricId:r.id,current:r.verdict});
+    setOverrideReason("");
+    setOverrideVerdict(String(r.verdict).toUpperCase()==="MET"?"UNMET":"MET");
+  };
+  const submitOverride=async()=>{
+    if(!overrideModal||!sessionId)return;
+    try{
+      await api("/api/score/override",{
+        session_id:sessionId,rubric_id:overrideModal.rubricId,
+        verdict:overrideVerdict,reason:overrideReason,reviewer_id:"senior"
+      });
+      setOverrides(o=>({...o,[overrideModal.rubricId]:overrideVerdict}));
+    }catch(e){alert("Override failed: "+e.message);}
+    setOverrideModal(null);
+  };
+
   if(!data)return(
-    <div className="afade text-center py-20">
-      <div className="text-4xl mb-4">📊</div>
-      <p className="text-muted">Complete a round in the Dojo to see your debrief here.</p>
-      <div className="mt-4"><Btn onClick={replay}>Go to Dojo →</Btn></div>
+    <div className="afade text-center py-24">
+      <div className="text-5xl mb-5">📊</div>
+      <p className="text-muted text-lg">Complete a round in the Dojo to see your evaluation here.</p>
+      <div className="mt-5"><Btn onClick={replay}>Go to Dojo →</Btn></div>
     </div>
   );
-  const dims=data.dimension_scores||{};
+
   const overall=data.overall_score||0;
   const ring=overall>=75?"text-ok":overall>=45?"text-gold":"text-blade";
   const grade=overall>=85?"A":overall>=70?"B":overall>=55?"C":overall>=40?"D":"F";
   const gradeColor=overall>=85?"text-ok":overall>=70?"text-gold":overall>=55?"text-warn":"text-danger";
   const tp=data.turning_point;
   const tpTurn=tp?.turn;
+  const sixDims=data.six_dim_scores||{};
+  const avgBand=SIX_DIMS.reduce((a,d)=>a+(sixDims[d]?.band_score||0),0)/SIX_DIMS.length;
+  const coaching=data.specific_coaching||[];
+
+  // Tab UI
+  const TABS=[
+    {id:"overview",label:"Overview",icon:"📊"},
+    {id:"dims",label:"6-Dimension Analysis",icon:"🎯"},
+    {id:"coaching",label:"Specific Coaching",icon:"🎓"},
+    {id:"rubric",label:"Rubric Details",icon:"📋"},
+  ];
 
   return(
     <div className="afade space-y-5">
-      {/* Hero */}
+      {/* Hero card */}
       <Card className="p-6" glow={overall>=75}>
         <div className="flex flex-col md:flex-row items-center gap-6">
           <div className="text-center shrink-0">
-            <div className={cl("text-7xl font-black",ring)}>{overall}</div>
-            <div className="text-muted text-xs mt-0.5">/ 100</div>
-            <div className={cl("text-4xl font-black mt-1",gradeColor)}>{grade}</div>
+            <div className={cl("text-8xl font-black",ring)}>{overall}</div>
+            <div className="text-muted text-sm mt-0.5">/ 100</div>
+            <div className={cl("text-5xl font-black mt-1",gradeColor)}>{grade}</div>
+            <div className="mt-2 text-sm text-muted">Avg band: {avgBand.toFixed(1)}/9</div>
           </div>
           <div className="flex-1">
-            <div className="text-base font-bold mb-2">{sc?.clause_name}</div>
-            <p className="text-sm text-muted leading-relaxed">{data.summary}</p>
-            <div className="mt-4 flex gap-2 flex-wrap">
+            <div className="text-lg font-black mb-2">{sc?.clause_name}</div>
+            <p className="text-base text-muted leading-relaxed">{data.overall_verdict||data.summary}</p>
+            <div className="mt-4 flex gap-2.5 flex-wrap">
               <Btn kind="gold" onClick={replay}>↻ Try Again</Btn>
-              {tp&&tpTurn&&<Btn kind="ghost" onClick={()=>setRewindOpen(true)}>⏪ Replay Turning Point</Btn>}
+              {tp&&tpTurn&&<Btn kind="ghost" onClick={()=>setRewindOpen(true)}>⏪ Turning Point</Btn>}
             </div>
           </div>
+          {/* Radar mini */}
+          {Object.keys(sixDims).length>0&&(
+            <div className="shrink-0 hidden lg:block">
+              <RadarChart scores={sixDims} size={240}/>
+            </div>
+          )}
         </div>
       </Card>
 
-      {/* Turning point replay modal */}
+      {/* Tab nav */}
+      <div className="flex gap-1 bg-panel2 p-1 rounded-2xl border border-edge">
+        {TABS.map(t=>(
+          <button key={t.id} onClick={()=>setActiveTab(t.id)}
+            className={cl("flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all",
+              activeTab===t.id?"bg-panel border border-edge text-white shadow-card sel-highlight":"text-muted hover:text-white")}>
+            <span>{t.icon}</span><span className="hidden sm:block">{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* TAB: Overview */}
+      {activeTab==="overview"&&(
+        <div className="space-y-4 arise">
+          {/* Radar (mobile) */}
+          {Object.keys(sixDims).length>0&&(
+            <Card className="p-5 lg:hidden flex justify-center">
+              <RadarChart scores={sixDims} size={280}/>
+            </Card>
+          )}
+          {/* Summary */}
+          {data.summary&&(
+            <Card className="p-5">
+              <h3 className="font-bold text-base mb-2">Performance Summary</h3>
+              <p className="text-base text-muted leading-relaxed">{data.summary}</p>
+            </Card>
+          )}
+          {/* Turning point */}
+          {tp&&(
+            <Card className="p-5 border-gold/25">
+              <h3 className="font-bold mb-3 flex items-center gap-2 text-gold text-base">🎯 The Turning Point — Turn {tpTurn}</h3>
+              <p className="text-base text-muted mb-3 leading-relaxed">{tp.what_happened}</p>
+              <div className="bg-panel2 border border-ok/20 rounded-xl p-3.5">
+                <div className="text-sm font-bold text-ok mb-1">Stronger play</div>
+                <p className="text-base leading-relaxed">{tp.stronger_play}</p>
+              </div>
+            </Card>
+          )}
+          {/* Root cause */}
+          {data.attribution&&(
+            <Card className="p-5 border-blade/20">
+              <h3 className="font-bold mb-2 text-base text-blade">Root Cause Analysis</h3>
+              <p className="text-base text-muted leading-relaxed">{data.attribution}</p>
+            </Card>
+          )}
+          {/* Coach Plan */}
+          {data.coach_plan?.headline&&(
+            <Card className="p-5 border-ok/20">
+              <h3 className="font-bold mb-1 text-base text-ok">🎓 Coach Plan</h3>
+              <p className="text-base font-semibold mb-4">{data.coach_plan.headline}</p>
+              <div className="space-y-2 mb-4">
+                {(data.coach_plan.drills||[]).map((d,i)=>(
+                  <div key={i} className="bg-panel2 rounded-xl p-3.5 border border-edge">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-sm font-black text-ok">Drill {i+1}</span>
+                      <Badge color="muted">{d.dimension}</Badge>
+                      <span className="text-sm font-bold">{d.title}</span>
+                    </div>
+                    <p className="text-sm text-muted leading-relaxed">{d.instruction}</p>
+                    <p className="text-sm text-dim mt-1 italic">{d.why}</p>
+                  </div>
+                ))}
+              </div>
+              {data.coach_plan.encouragement&&(
+                <p className="text-sm text-ok/80 italic border-t border-edge pt-3">{data.coach_plan.encouragement}</p>
+              )}
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* TAB: 6-Dimension Analysis */}
+      {activeTab==="dims"&&(
+        <div className="space-y-4 arise">
+          <Card className="p-5 flex justify-center">
+            <RadarChart scores={sixDims} size={320}/>
+          </Card>
+          <div className="space-y-3">
+            {SIX_DIMS.map((d,i)=>(
+              <BandCard key={d} dim={d} data={sixDims[d]} idx={i}/>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: Specific Coaching */}
+      {activeTab==="coaching"&&(
+        <div className="space-y-4 arise">
+          <Card className="p-5 border-gold/20">
+            <h3 className="font-bold text-lg text-gold mb-1">🎓 Specific Coaching</h3>
+            <p className="text-sm text-muted mb-4">Exactly where you went wrong, and what a great lawyer would have done instead.</p>
+            {coaching.length===0&&<p className="text-muted">No specific coaching moments identified.</p>}
+            {coaching.map((c,i)=>(
+              <div key={i} className={cl("bg-panel2 border border-edge rounded-2xl p-5 mb-3 arise",i===0&&"border-danger/25")}
+                style={{animationDelay:`${i*0.08}s`}}>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="bg-panel border border-edge text-blade font-black text-sm px-2.5 py-1 rounded-lg">Turn {c.turn}</span>
+                  <span className="text-base font-bold text-white">The Hinge Moment</span>
+                </div>
+                <div className="bg-danger/8 border border-danger/20 rounded-xl p-3.5 mb-3">
+                  <div className="text-sm font-bold text-danger mb-1.5">✗ What went wrong</div>
+                  <p className="text-base leading-relaxed">{c.mistake}</p>
+                </div>
+                <div className="bg-ok/8 border border-ok/20 rounded-xl p-3.5">
+                  <div className="text-sm font-bold text-ok mb-1.5">✓ What a great lawyer would have said</div>
+                  <p className="text-base leading-relaxed italic">"{c.stronger_play}"</p>
+                </div>
+              </div>
+            ))}
+          </Card>
+          {/* What worked well */}
+          {SIX_DIMS.filter(d=>sixDims[d]?.band_score>=7).length>0&&(
+            <Card className="p-5 border-ok/20">
+              <h3 className="font-bold text-base text-ok mb-3">✓ What Worked Well</h3>
+              <div className="space-y-2">
+                {SIX_DIMS.filter(d=>sixDims[d]?.band_score>=7).map(d=>(
+                  <div key={d} className="flex gap-3 bg-panel2 rounded-xl p-3.5 border border-edge">
+                    <span className="text-xl">{SIX_DIM_ICONS[d]}</span>
+                    <div>
+                      <div className="font-bold text-sm text-white">{d}</div>
+                      <p className="text-sm text-muted leading-relaxed">{sixDims[d].what_you_did_well}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* TAB: Rubric Details */}
+      {activeTab==="rubric"&&(
+        <div className="space-y-3 arise">
+          <Card className="p-5">
+            <h3 className="font-bold mb-3 text-base">Evidence-Anchored Rubric</h3>
+            <div className="space-y-2.5">
+              {(data.rubric_results||[]).map((r,i)=>{
+                const verdict=String(r.verdict).toUpperCase();
+                const met=verdict==="MET"||verdict==="2";
+                const unmet=verdict==="UNMET"||verdict==="0";
+                return(
+                  <div key={i} className={cl("flex gap-3 bg-panel2 rounded-xl p-4 border arise",
+                    overrides[r.id]?"border-warn/40 bg-warn/5":"border-edge")} style={{animationDelay:`${i*.05}s`}}>
+                    <div className={cl("text-sm font-mono px-2.5 py-1 rounded-lg h-fit shrink-0 font-black",
+                      overrides[r.id]?"bg-warn/15 text-warn":
+                      met?"bg-ok/15 text-ok":
+                      unmet?"bg-danger/15 text-danger":"bg-gold/15 text-gold")}>
+                      {overrides[r.id]?`★${overrides[r.id]}`:r.verdict}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                        <span className="text-sm text-dim font-mono">{r.id}</span>
+                        <Badge color="muted">{r.dimension}</Badge>
+                        {r._quote_unverified&&<Badge color="danger">unverified quote</Badge>}
+                        {overrides[r.id]&&<Badge color="gold">HITL overridden</Badge>}
+                      </div>
+                      <p className="text-base">{r.comment}</p>
+                      {r.evidence_quote&&(
+                        <div className="mt-2 text-sm text-muted border-l-2 border-edge2 pl-3 italic">
+                          Turn {r.evidence_turn}: "{r.evidence_quote}"
+                        </div>
+                      )}
+                    </div>
+                    {sessionId&&(
+                      <button onClick={()=>flagRubric(r)}
+                        title="Flag for human review"
+                        className="shrink-0 text-sm text-muted hover:text-warn transition-colors mt-0.5">
+                        🚩
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Turning Point Replay Modal */}
       {rewindOpen&&tp&&(
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={()=>setRewindOpen(false)}>
+        <div className="fixed inset-0 z-50 bg-ink/85 flex items-center justify-center p-4" onClick={()=>setRewindOpen(false)}>
           <div className="bg-panel border border-gold/30 rounded-2xl p-6 max-w-xl w-full shadow-glow-gold" onClick={e=>e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-gold flex items-center gap-2">⏪ Turning Point — Turn {tpTurn}</h3>
-              <button onClick={()=>setRewindOpen(false)} className="text-muted hover:text-white text-lg">✕</button>
+              <h3 className="font-bold text-gold text-lg flex items-center gap-2">⏪ Turning Point — Turn {tpTurn}</h3>
+              <button onClick={()=>setRewindOpen(false)} className="text-muted hover:text-white text-xl">✕</button>
             </div>
-            {/* Show the relevant exchange */}
             {rawMsgs&&rawMsgs.slice(0).filter((_,i)=>Math.ceil((i)/2)+1===tpTurn||(i>0&&Math.ceil((i-1)/2)+1===tpTurn)).map((m,i)=>(
-              <div key={i} className={cl("mb-2 rounded-xl px-3 py-2.5 text-sm border",
+              <div key={i} className={cl("mb-2.5 rounded-xl px-4 py-3 text-base border",
                 m.role==="user"?"bg-blade/10 border-blade/20 text-white":"bg-panel2 border-edge text-muted")}>
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-[10px] uppercase tracking-widest font-semibold opacity-60">{m.role==="user"?"You":"Opponent"}</div>
@@ -825,74 +1396,46 @@ function Debrief({data,sc,rawMsgs,replay}){
                 <div className="whitespace-pre-wrap">{m.content}</div>
               </div>
             ))}
-            <div className="mt-4 bg-panel2 border border-ok/20 rounded-xl p-3">
-              <div className="text-xs font-semibold text-ok mb-1">What actually happened</div>
-              <p className="text-sm text-muted">{tp.what_happened}</p>
+            <div className="mt-4 bg-panel2 border border-ok/20 rounded-xl p-3.5">
+              <div className="text-sm font-bold text-ok mb-1">What actually happened</div>
+              <p className="text-base text-muted">{tp.what_happened}</p>
             </div>
-            <div className="mt-3 bg-panel2 border border-gold/20 rounded-xl p-3">
-              <div className="text-xs font-semibold text-gold mb-1">Stronger play</div>
-              <p className="text-sm">{tp.stronger_play}</p>
+            <div className="mt-3 bg-panel2 border border-gold/20 rounded-xl p-3.5">
+              <div className="text-sm font-bold text-gold mb-1">Stronger play</div>
+              <p className="text-base">{tp.stronger_play}</p>
             </div>
           </div>
         </div>
       )}
 
-      {/* Dimensions */}
-      <Card className="p-5">
-        <h3 className="font-bold mb-4 text-sm">Skill Dimensions</h3>
-        <div className="grid grid-cols-3 md:grid-cols-5 gap-4 justify-items-center">
-          {DIMS.map(d=><RadialProgress key={d} dim={d} score={dims[d]?.score||0} max={dims[d]?.max||0}/>)}
-        </div>
-      </Card>
-
-      {/* Turning point card */}
-      {tp&&(
-        <Card className="p-5 border-gold/25">
-          <h3 className="font-bold mb-3 flex items-center gap-2 text-gold">🎯 The Turning Point — Turn {tpTurn}</h3>
-          <p className="text-sm text-muted mb-3 leading-relaxed">{tp.what_happened}</p>
-          <div className="bg-panel2 border border-ok/20 rounded-xl p-3">
-            <div className="text-xs font-semibold text-ok mb-1">Stronger play</div>
-            <p className="text-sm leading-relaxed">{tp.stronger_play}</p>
+      {/* HITL Override Modal */}
+      {overrideModal&&(
+        <div className="fixed inset-0 z-50 bg-ink/85 flex items-center justify-center p-4" onClick={()=>setOverrideModal(null)}>
+          <div className="bg-panel border border-warn/40 rounded-2xl p-6 max-w-md w-full" onClick={e=>e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold text-warn text-lg">🚩 HITL Override — {overrideModal.rubricId}</h3>
+              <button onClick={()=>setOverrideModal(null)} className="text-muted hover:text-white text-xl">✕</button>
+            </div>
+            <p className="text-sm text-muted mb-4">Current verdict: <span className="font-bold text-white">{overrideModal.current}</span>. As senior reviewer, you may override this verdict.</p>
+            <div className="mb-3">
+              <label className="text-sm text-muted block mb-1">New verdict</label>
+              <select value={overrideVerdict} onChange={e=>setOverrideVerdict(e.target.value)}
+                className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2.5 text-base text-white">
+                {["MET","UNMET","0","1","2"].map(v=><option key={v} value={v}>{v}</option>)}
+              </select>
+            </div>
+            <div className="mb-4">
+              <label className="text-sm text-muted block mb-1">Reason (required for audit trail)</label>
+              <textarea value={overrideReason} onChange={e=>setOverrideReason(e.target.value)}
+                rows={3} placeholder="e.g. Quote appears in turn 3 under a different paraphrase..."
+                className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2.5 text-base text-white resize-none"/>
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Btn kind="ghost" onClick={()=>setOverrideModal(null)}>Cancel</Btn>
+              <Btn kind="gold" onClick={submitOverride} disabled={!overrideReason.trim()}>Submit Override</Btn>
+            </div>
           </div>
-        </Card>
-      )}
-
-      {/* Rubric */}
-      <Card className="p-5">
-        <h3 className="font-bold mb-3 text-sm">Evidence-Anchored Scoring</h3>
-        <div className="space-y-2">
-          {(data.rubric_results||[]).map((r,i)=>{
-            const verdict=String(r.verdict).toUpperCase();
-            const met=verdict==="MET"||verdict==="2";
-            const unmet=verdict==="UNMET"||verdict==="0";
-            return(
-              <div key={i} className="flex gap-3 bg-panel2 rounded-xl p-3 border border-edge arise" style={{animationDelay:`${i*.04}s`}}>
-                <div className={cl("text-xs font-mono px-2 py-1 rounded-lg h-fit shrink-0 font-bold",
-                  met?"bg-ok/15 text-ok":unmet?"bg-danger/15 text-danger":"bg-gold/15 text-gold")}>{r.verdict}</div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-xs text-dim">{r.id}</span>
-                    <Badge color="muted">{r.dimension}</Badge>
-                  </div>
-                  <p className="text-sm">{r.comment}</p>
-                  {r.evidence_quote&&(
-                    <div className="mt-1.5 text-xs text-muted border-l-2 border-edge2 pl-2 italic">
-                      Turn {r.evidence_turn}: "{r.evidence_quote}"
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
         </div>
-      </Card>
-
-      {/* Root cause */}
-      {data.attribution&&(
-        <Card className="p-5 border-blade/20">
-          <h3 className="font-bold mb-2 text-sm text-blade">Root Cause Analysis</h3>
-          <p className="text-sm text-muted leading-relaxed">{data.attribution}</p>
-        </Card>
       )}
     </div>
   );
@@ -908,33 +1451,32 @@ function RedBlue(){
   const [busy,setBusy]=useState(false);
 
   useEffect(()=>{api("/api/scenarios").then(s=>{setScenarios(s);setScId(s[0]?.id||"");}).catch(console.error);},[]);
-
   const run=async()=>{setBusy(true);setGrade(null);try{setDeb(await api("/api/redteam/debate",{scenario_id:scId,rounds:2}));}catch(e){alert(e.message);}setBusy(false);};
   const submit=async()=>{setBusy(true);try{setGrade(await api("/api/redteam/grade",{scenario_id:scId,transcript:deb.transcript,finding}));}catch(e){alert(e.message);}setBusy(false);};
 
   return(
     <div className="afade space-y-4">
-      <Card className="p-5">
-        <h2 className="font-bold text-lg mb-1">Indirect Learning — Red/Blue Team Debate</h2>
-        <p className="text-sm text-muted mb-4 leading-relaxed">Two AI lawyers debate a legal proposition. Blue team deliberately plants one flaw. Your job: read the debate and identify it. Trains your ability to spot weak legal reasoning under time pressure.</p>
+      <Card className="p-6">
+        <h2 className="font-black text-xl mb-1">Indirect Learning — Red/Blue Team Debate</h2>
+        <p className="text-base text-muted mb-4 leading-relaxed">Two AI lawyers debate a legal proposition. Blue team deliberately plants one flaw. Your job: read the debate and identify it. Trains your ability to spot weak legal reasoning under time pressure.</p>
         <div className="flex gap-3 flex-wrap items-center">
           <select value={scId} onChange={e=>setScId(e.target.value)}
-            className="bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white">
+            className="bg-panel2 border border-edge rounded-xl px-3 py-2.5 text-base text-white">
             {scenarios.map(s=><option key={s.id} value={s.id}>{s.clause_name}</option>)}
           </select>
-          <Btn onClick={run} disabled={busy}>{busy?<><Spinner size={14}/> Generating…</>:"Start Debate"}</Btn>
+          <Btn onClick={run} disabled={busy}>{busy?<><Spinner size={16}/> Generating…</>:"Start Debate"}</Btn>
         </div>
       </Card>
       {deb&&(
         <Card className="p-5 arise">
-          <div className="text-xs text-muted mb-3 p-2 bg-panel2 rounded-lg border border-edge">
-            Proposition: <span className="text-white">{deb.proposition}</span>
+          <div className="text-sm text-muted mb-3 p-3 bg-panel2 rounded-lg border border-edge">
+            Proposition: <span className="text-white font-semibold">{deb.proposition}</span>
           </div>
-          <div className="space-y-2 mb-5">
+          <div className="space-y-2.5 mb-5">
             {deb.transcript.map((t,i)=>(
-              <div key={i} className={cl("rounded-xl p-3 text-sm border leading-relaxed",
+              <div key={i} className={cl("rounded-xl p-4 text-base border leading-relaxed",
                 t.side==="blue"?"bg-blue-500/8 border-blue-500/25 text-blue-100":"bg-red-500/8 border-red-500/25 text-red-100")}>
-                <div className="text-[10px] font-bold uppercase tracking-widest mb-1.5 opacity-70">
+                <div className="text-xs font-black uppercase tracking-widest mb-2 opacity-70">
                   {t.side==="blue"?"🔵 Blue (Defence)":"🔴 Red (Attack)"} · Round {t.round}
                 </div>
                 {t.content}
@@ -942,30 +1484,30 @@ function RedBlue(){
             ))}
           </div>
           <div>
-            <div className="text-sm font-semibold mb-2">Identify the flaw in Blue's argument:</div>
+            <div className="text-base font-bold mb-2">Identify the flaw in Blue's argument:</div>
             <textarea value={finding} onChange={e=>setFinding(e.target.value)}
               placeholder="Describe the specific logical error, misapplied statute, or weak premise in Blue's reasoning…"
-              className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2.5 text-sm text-white placeholder-muted h-24 focus:border-blade transition-colors resize-none"/>
+              className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-base text-white placeholder-muted h-28 focus:border-blade transition-colors resize-none"/>
             <div className="mt-2"><Btn onClick={submit} disabled={busy||!finding.trim()}>Submit Analysis</Btn></div>
           </div>
         </Card>
       )}
       {grade&&(
         <Card className={cl("p-5 arise",grade.found_flaw?"border-ok/30":"border-danger/30")}>
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-2xl">{grade.found_flaw?"✅":"❌"}</span>
+          <div className="flex items-center gap-3 mb-3">
+            <span className="text-3xl">{grade.found_flaw?"✅":"❌"}</span>
             <div>
-              <div className="font-bold">{grade.found_flaw?"Flaw identified!":"Missed the flaw"}</div>
-              <div className="text-xs text-muted">Accuracy: {grade.accuracy}/2</div>
+              <div className="font-black text-lg">{grade.found_flaw?"Flaw identified!":"Missed the flaw"}</div>
+              <div className="text-sm text-muted">Accuracy: {grade.accuracy}/2</div>
             </div>
           </div>
-          <div className="bg-panel2 rounded-xl p-3 border border-edge mb-3">
-            <div className="text-xs text-gold font-semibold mb-1">The actual planted flaw</div>
-            <p className="text-sm">{grade.actual_flaw}</p>
+          <div className="bg-panel2 rounded-xl p-4 border border-edge mb-3">
+            <div className="text-sm text-gold font-bold mb-1">The actual planted flaw</div>
+            <p className="text-base">{grade.actual_flaw}</p>
           </div>
           <div>
-            <div className="text-xs font-semibold text-blade mb-1">Feedback</div>
-            <p className="text-sm text-muted leading-relaxed">{grade.feedback}</p>
+            <div className="text-sm font-bold text-blade mb-1">Feedback</div>
+            <p className="text-base text-muted leading-relaxed">{grade.feedback}</p>
           </div>
         </Card>
       )}
@@ -1101,9 +1643,13 @@ function HumanSkills({lawyerId}){
 /* ── DASHBOARD ── */
 function Dashboard({lawyerId}){
   const [d,setD]=useState(null);
+  const [growth,setGrowth]=useState(null);
   const [note,setNote]=useState("");const [task,setTask]=useState("");const [style,setStyle]=useState("");
   const [saving,setSaving]=useState(false);
-  const load=()=>api(`/api/dashboard/${lawyerId}`).then(setD).catch(console.error);
+  const load=()=>{
+    api(`/api/dashboard/${lawyerId}`).then(setD).catch(console.error);
+    api(`/api/growth/${lawyerId}`).then(setGrowth).catch(console.error);
+  };
   useEffect(()=>{load();},[]);
 
   const save=async()=>{
@@ -1113,7 +1659,6 @@ function Dashboard({lawyerId}){
     setNote("");setTask("");setStyle("");load();setSaving(false);
   };
 
-  // useMemo must be called unconditionally before any early return
   const streak=useMemo(()=>{
     if(!d)return 0;
     const histories=Object.values(d.progress).map(v=>v.history||[]);
@@ -1127,7 +1672,7 @@ function Dashboard({lawyerId}){
     return s;
   },[d]);
 
-  if(!d)return<div className="flex justify-center py-20"><Spinner/></div>;
+  if(!d)return<div className="flex justify-center py-24"><Spinner/></div>;
 
   const totalScore=Object.values(d.progress).reduce((a,v)=>a+(v.score||0),0);
   const totalMax=Object.values(d.progress).reduce((a,v)=>a+(v.max||0),0);
@@ -1136,51 +1681,94 @@ function Dashboard({lawyerId}){
   const recDiff=d.recommended_difficulty||1;
   const diffMeta=DIFF_META[recDiff];
 
+  // Growth data
+  const deltaPct=growth?.delta_pct;
+  const deltaPos=deltaPct!=null&&deltaPct>=0;
+  const growthHistory=(growth?.history||[]).map(h=>h.overall_score||0);
+
   return(
     <div className="afade space-y-5">
+      {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           {label:"Overall Score",value:totalMax?`${overallPct}%`:"—",icon:"🎯",sub:`${totalScore}/${totalMax} pts`},
-          {label:"Sessions Completed",value:sessions,icon:"🏋️",sub:"rounds played"},
-          {label:"Current Streak",value:streak,icon:"🔥",sub:"consecutive rounds"},
-          {label:"Recommended Difficulty",value:diffMeta.icon+" "+diffMeta.label,icon:"📈",sub:"based on history"},
+          {label:"Sessions",value:sessions,icon:"🏋️",sub:"rounds completed"},
+          {label:"Streak",value:streak,icon:"🔥",sub:"consecutive rounds"},
+          {label:"Difficulty",value:diffMeta.icon+" "+diffMeta.label,icon:"📈",sub:"adaptive level"},
         ].map(s=>(
-          <Card key={s.label} className="p-4 text-center">
-            <div className="text-2xl mb-1">{s.icon}</div>
-            <div className="text-xl font-black text-blade">{s.value}</div>
-            <div className="text-xs text-muted mt-0.5">{s.label}</div>
-            <div className="text-[10px] text-dim mt-0.5">{s.sub}</div>
+          <Card key={s.label} className="p-5 text-center">
+            <div className="text-3xl mb-1.5">{s.icon}</div>
+            <div className="text-2xl font-black text-blade">{s.value}</div>
+            <div className="text-sm text-muted mt-1">{s.label}</div>
+            <div className="text-xs text-dim mt-0.5">{s.sub}</div>
           </Card>
         ))}
       </div>
 
+      {/* Growth tracking */}
+      {growth&&growth.sessions_count>0&&(
+        <Card className="p-5">
+          <h3 className="font-bold text-base mb-4 flex items-center gap-2">📈 Learning Progress</h3>
+          <div className="flex flex-col md:flex-row gap-5 items-start">
+            <div className="flex gap-4 shrink-0">
+              <div className="text-center">
+                <div className="text-3xl font-black text-blade">{growth.current_score}</div>
+                <div className="text-sm text-muted">Current</div>
+              </div>
+              {growth.previous_score!=null&&(
+                <>
+                  <div className="text-3xl text-muted self-center">→</div>
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-muted">{growth.previous_score}</div>
+                    <div className="text-sm text-muted">Previous</div>
+                  </div>
+                  <div className="text-center">
+                    <div className={cl("text-2xl font-black",deltaPos?"text-ok":"text-danger")}>
+                      {deltaPos?"+":""}{deltaPct}%
+                    </div>
+                    <div className="text-sm text-muted">Change</div>
+                  </div>
+                </>
+              )}
+            </div>
+            {growthHistory.length>=2&&(
+              <div className="flex-1">
+                <div className="text-sm text-muted mb-1">Score trend</div>
+                <GrowthSparkline history={growthHistory} width={300} height={60}/>
+              </div>
+            )}
+          </div>
+        </Card>
+      )}
+
+      {/* 5-dim skill progress */}
       <Card className="p-5">
-        <h3 className="font-bold mb-1 text-sm">Skill Progress</h3>
-        <p className="text-xs text-muted mb-4">Grey = untrained · Blue/Amber/Green = improving</p>
+        <h3 className="font-bold mb-1 text-base">Skill Progress</h3>
+        <p className="text-sm text-muted mb-5">Grey = untrained · Blue/Amber/Green = improving</p>
         <div className="grid grid-cols-3 md:grid-cols-5 gap-5 justify-items-center">
-          {DIMS.map(dim=><RadialProgress key={dim} dim={dim} size={88}
+          {DIMS.map(dim=><RadialProgress key={dim} dim={dim} size={92}
             score={d.progress[dim]?.score||0} max={d.progress[dim]?.max||0}/>)}
         </div>
       </Card>
 
       {/* Per-dimension history sparklines */}
       <Card className="p-5">
-        <h3 className="font-bold mb-3 text-sm">Score History by Dimension</h3>
-        <div className="space-y-3">
+        <h3 className="font-bold mb-4 text-base">Score History by Dimension</h3>
+        <div className="space-y-4">
           {DIMS.map(dim=>{
             const hist=d.progress[dim]?.history||[];
             const maxV=Math.max(...hist,1);
             return(
               <div key={dim}>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-muted">{DIM_ICONS[dim]} {dim}</span>
-                  <span className="text-xs text-dim">{hist.length} rounds</span>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-sm text-muted font-semibold">{DIM_ICONS[dim]} {dim}</span>
+                  <span className="text-sm text-dim">{hist.length} rounds</span>
                 </div>
-                <div className="flex items-end gap-0.5 h-8 bg-panel2 rounded-lg px-2 py-1">
-                  {hist.length===0&&<span className="text-[10px] text-dim self-center">No data yet</span>}
+                <div className="flex items-end gap-1 h-10 bg-panel2 rounded-xl px-3 py-1.5">
+                  {hist.length===0&&<span className="text-sm text-dim self-center">No data yet</span>}
                   {hist.map((v,i)=>(
-                    <div key={i} style={{height:`${Math.max(4,Math.round(100*v/maxV))}%`,width:`${Math.max(6,80/hist.length)}px`}}
-                      className="rounded-t transition-all bg-blade/60 shrink-0"/>
+                    <div key={i} style={{height:`${Math.max(4,Math.round(100*v/maxV))}%`,width:`${Math.max(7,80/hist.length)}px`}}
+                      className="rounded-t transition-all bg-gradient-to-t from-blade/40 to-blade/80 shrink-0"/>
                   ))}
                 </div>
               </div>
@@ -1191,32 +1779,32 @@ function Dashboard({lawyerId}){
 
       <div className="grid md:grid-cols-2 gap-4">
         <Card className="p-5">
-          <h3 className="font-bold mb-3 text-sm">Add Coaching Note (HITL)</h3>
-          <div className="space-y-2">
+          <h3 className="font-bold mb-3 text-base">Add Coaching Note (HITL)</h3>
+          <div className="space-y-2.5">
             <textarea value={note} onChange={e=>setNote(e.target.value)}
               placeholder="Feedback / improvement note for the junior lawyer…"
-              className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white placeholder-muted h-16 focus:border-blade transition-colors resize-none"/>
+              className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-base text-white placeholder-muted h-20 focus:border-blade transition-colors resize-none"/>
             <input value={task} onChange={e=>setTask(e.target.value)}
               placeholder="Skill to focus on (e.g. Pressure Resistance)"
-              className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
+              className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-base text-white placeholder-muted focus:border-blade transition-colors"/>
             <textarea value={style} onChange={e=>setStyle(e.target.value)}
               placeholder="Style / difficulty instruction for the AI opponent…"
-              className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white placeholder-muted h-12 focus:border-blade transition-colors resize-none"/>
+              className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-base text-white placeholder-muted h-16 focus:border-blade transition-colors resize-none"/>
             <Btn onClick={save} disabled={saving||(!note.trim()&&!task.trim()&&!style.trim())}>
               {saving?"Saving…":"Save Note"}
             </Btn>
           </div>
         </Card>
         <Card className="p-5">
-          <h3 className="font-bold mb-3 text-sm">Coaching History</h3>
-          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-            {d.coach_notes.length===0&&<p className="text-muted text-sm">No notes yet.</p>}
+          <h3 className="font-bold mb-3 text-base">Coaching History</h3>
+          <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+            {d.coach_notes.length===0&&<p className="text-muted text-base">No notes yet.</p>}
             {d.coach_notes.map((n,i)=>(
-              <div key={i} className="bg-panel2 border border-edge rounded-xl p-3 text-sm space-y-1 arise">
+              <div key={i} className="bg-panel2 border border-edge rounded-xl p-4 text-base space-y-1 arise">
                 {n.note&&<div><span className="text-blade">📝</span> {n.note}</div>}
-                {n.task&&<div className="text-gold text-xs">🎯 Focus: {n.task}</div>}
-                {n.style_prompt&&<div className="text-muted text-xs">⚙️ Style: {n.style_prompt}</div>}
-                <div className="text-[10px] text-dim">{n.created_at}</div>
+                {n.task&&<div className="text-gold text-sm">🎯 Focus: {n.task}</div>}
+                {n.style_prompt&&<div className="text-muted text-sm">⚙️ Style: {n.style_prompt}</div>}
+                <div className="text-xs text-dim">{n.created_at}</div>
               </div>
             ))}
           </div>
@@ -1236,45 +1824,45 @@ function Redact(){
   const toggle=i=>setRes(r=>({...r,spans:r.spans.map((s,j)=>j===i?{...s,approved:!s.approved}:s)}));
   return(
     <div className="afade space-y-4">
-      <Card className="p-5">
-        <h2 className="font-bold text-lg mb-1">PII Redaction & HITL Review</h2>
-        <p className="text-sm text-muted mb-1 leading-relaxed">Paste client documents for automatic PII redaction. Engine: Microsoft Presidio (where available) with regex fallback. Senior lawyers review and approve/reject each detected span before text enters the training corpus.</p>
-        {res&&<div className="text-xs text-muted mb-3">Engine used: <span className="text-blade font-semibold capitalize">{res.engine}</span></div>}
+      <Card className="p-6">
+        <h2 className="font-black text-xl mb-1">PII Redaction & HITL Review</h2>
+        <p className="text-base text-muted mb-1 leading-relaxed">Paste client documents for automatic PII redaction. Engine: Microsoft Presidio (where available) with regex fallback. Senior lawyers review and approve/reject each detected span before text enters the training corpus.</p>
+        {res&&<div className="text-sm text-muted mb-3">Engine: <span className="text-blade font-bold capitalize">{res.engine}</span></div>}
         <textarea value={text} onChange={e=>setText(e.target.value)}
-          className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2.5 text-sm text-white h-28 focus:border-blade transition-colors resize-none mb-3"/>
-        <Btn onClick={run} disabled={busy}>{busy?<><Spinner size={14}/> Redacting…</>:"Auto-Redact"}</Btn>
+          className="w-full bg-panel2 border border-edge rounded-xl px-4 py-3 text-base text-white h-32 focus:border-blade transition-colors resize-none mb-3"/>
+        <Btn onClick={run} disabled={busy}>{busy?<><Spinner size={16}/> Redacting…</>:"Auto-Redact"}</Btn>
       </Card>
       {res&&(
         <div className="grid md:grid-cols-2 gap-4 arise">
           <Card className="p-5">
-            <h3 className="font-bold mb-2 text-sm">Redacted Output</h3>
-            <div className="bg-panel2 border border-edge rounded-xl p-3 text-sm leading-relaxed whitespace-pre-wrap font-mono text-ok">{res.redacted}</div>
+            <h3 className="font-bold mb-2 text-base">Redacted Output</h3>
+            <div className="bg-panel2 border border-edge rounded-xl p-4 text-base leading-relaxed whitespace-pre-wrap font-mono text-ok">{res.redacted}</div>
           </Card>
           <Card className="p-5">
-            <h3 className="font-bold mb-2 text-sm">Detected Spans — HITL Review ({res.count})</h3>
-            <div className="space-y-2 max-h-72 overflow-y-auto">
+            <h3 className="font-bold mb-2 text-base">Detected Spans — HITL Review ({res.count})</h3>
+            <div className="space-y-2.5 max-h-80 overflow-y-auto">
               {res.spans.map((s,i)=>(
-                <div key={i} className="flex items-center justify-between gap-2 bg-panel2 border border-edge rounded-xl p-2.5">
+                <div key={i} className="flex items-center justify-between gap-2 bg-panel2 border border-edge rounded-xl p-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 mb-0.5">
                       <Badge color="gold">{s.label}</Badge>
-                      <span className="text-xs text-muted">conf: {s.score}</span>
+                      <span className="text-sm text-muted">conf: {s.score}</span>
                     </div>
-                    <div className="text-xs">
+                    <div className="text-sm">
                       <span className="line-through text-danger/70">{s.original}</span>
                       <span className="text-muted mx-1">→</span>
                       <span className="text-ok">{s.placeholder}</span>
                     </div>
                   </div>
                   <button onClick={()=>toggle(i)}
-                    className={cl("text-xs px-2.5 py-1 rounded-lg font-semibold transition-colors shrink-0",
+                    className={cl("text-sm px-3 py-1.5 rounded-lg font-bold transition-colors shrink-0",
                       s.approved?"bg-ok/15 text-ok hover:bg-ok/25":"bg-danger/15 text-danger hover:bg-danger/25")}>
                     {s.approved?"✓ OK":"✗ Reject"}
                   </button>
                 </div>
               ))}
             </div>
-            <div className="mt-3 text-xs text-muted">{res.spans.filter(s=>s.approved).length}/{res.count} spans approved</div>
+            <div className="mt-3 text-sm text-muted">{res.spans.filter(s=>s.approved).length}/{res.count} spans approved</div>
           </Card>
         </div>
       )}
@@ -1285,7 +1873,7 @@ function Redact(){
 /* ── SIDEBAR ── */
 const NAV=[
   {id:"dojo",   icon:"⚔️", label:"Dojo"},
-  {id:"debrief",icon:"📊", label:"Debrief"},
+  {id:"debrief",icon:"📊", label:"Evaluation"},
   {id:"redblue",icon:"🔴", label:"Team Debate"},
   {id:"skills", icon:"🎯", label:"Human Skills"},
   {id:"dash",   icon:"📈", label:"Dashboard"},
@@ -1294,34 +1882,34 @@ const NAV=[
 
 function Sidebar({tab,setTab}){
   return(
-    <aside className="fixed top-0 left-0 h-full w-14 md:w-56 bg-panel border-r border-edge z-50 flex flex-col">
-      <div className="flex items-center gap-2 px-3 py-5 border-b border-edge">
+    <aside className="fixed top-0 left-0 h-full w-16 md:w-60 bg-panel border-r border-edge z-50 flex flex-col">
+      <div className="flex items-center gap-3 px-3 py-5 border-b border-edge">
         <span className="text-2xl shrink-0">⚔️</span>
         <div className="hidden md:block">
-          <div className="font-black text-sm tracking-wide text-white">WHETSTONE</div>
-          <div className="text-[10px] text-muted">Legal Training Dojo</div>
+          <div className="font-black text-base tracking-widest text-white">WHETSTONE</div>
+          <div className="text-xs text-muted mt-0.5">Legal Training Dojo</div>
         </div>
       </div>
-      <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
+      <nav className="flex-1 p-2.5 space-y-1 overflow-y-auto">
         {NAV.map(n=>(
           <button key={n.id} onClick={()=>setTab(n.id)}
-            className={cl("w-full flex items-center gap-3 px-2 md:px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
-              tab===n.id?"bg-blade/10 text-blade border border-blade/20":"text-muted hover:text-white hover:bg-panel2")}>
-            <span className="text-base shrink-0 w-6 text-center">{n.icon}</span>
+            className={cl("w-full flex items-center gap-3 px-2.5 md:px-3.5 py-3 rounded-xl text-base font-semibold transition-all",
+              tab===n.id?"bg-blade/12 text-blade border border-blade/25 sel-highlight":"text-muted hover:text-white hover:bg-panel2")}>
+            <span className="text-lg shrink-0 w-7 text-center">{n.icon}</span>
             <span className="hidden md:block">{n.label}</span>
           </button>
         ))}
       </nav>
       <div className="p-3 border-t border-edge">
-        <div className="flex items-center gap-2 px-1">
-          <div className="w-7 h-7 rounded-full bg-blade/20 border border-blade/30 flex items-center justify-center text-xs font-bold text-blade shrink-0">J</div>
+        <div className="flex items-center gap-2.5 px-1">
+          <div className="w-8 h-8 rounded-full bg-blade/20 border border-blade/30 flex items-center justify-center text-sm font-black text-blade shrink-0">J</div>
           <div className="hidden md:block overflow-hidden">
-            <div className="text-xs font-medium truncate">Junior Lawyer</div>
-            <div className="text-[10px] text-muted">junior_demo</div>
+            <div className="text-sm font-bold truncate">Junior Lawyer</div>
+            <div className="text-xs text-muted">junior_demo</div>
           </div>
         </div>
         <div className="hidden md:block mt-3 px-1">
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-blade/10 text-blade border-blade/30">Hack the Law 2026</span>
+          <span className="text-xs font-bold px-2.5 py-1 rounded-full border bg-blade/10 text-blade border-blade/30">Hack the Law 2026</span>
         </div>
       </div>
     </aside>
@@ -1331,13 +1919,22 @@ function Sidebar({tab,setTab}){
 /* ── BONUSES LEGEND ── */
 function BonusBar(){
   const items=[
-    {icon:"🖥️",label:"UI",done:true},{icon:"🎭",label:"Personas",done:true},{icon:"📈",label:"Adaptive Difficulty",done:true},
-    {icon:"📊",label:"Progress Tracking",done:true},{icon:"⏪",label:"Replay Turning Point",done:true},{icon:"🎙️",label:"Voice Mode",done:true},{icon:"🔊",label:"Instant TTS",done:true},
+    {icon:"🖥️",label:"UI v2",done:true},
+    {icon:"🎭",label:"Personas",done:true},
+    {icon:"📈",label:"Adaptive",done:true},
+    {icon:"📊",label:"6D Radar",done:true},
+    {icon:"🔍",label:"Perplexity",done:true},
+    {icon:"💡",label:"Hints",done:true},
+    {icon:"📖",label:"Sample",done:true},
+    {icon:"⏪",label:"Replay",done:true},
+    {icon:"🎙️",label:"Voice",done:true},
+    {icon:"🔊",label:"Instant TTS",done:true},
+    {icon:"🛡️",label:"HITL",done:true},
   ];
   return(
-    <div className="flex items-center gap-2 flex-wrap text-[10px]">
+    <div className="flex items-center gap-1.5 flex-wrap text-xs">
       {items.map(b=>(
-        <span key={b.label} className={cl("flex items-center gap-1 px-2 py-0.5 rounded-full border font-medium",
+        <span key={b.label} className={cl("flex items-center gap-1 px-2 py-0.5 rounded-full border font-semibold",
           b.done?"bg-ok/10 text-ok border-ok/20":"bg-edge text-dim border-edge")}>
           {b.icon} {b.label} {b.done&&"✓"}
         </span>
@@ -1358,12 +1955,12 @@ function App(){
   return(
     <div className="flex h-full">
       <Sidebar tab={tab} setTab={setTab}/>
-      <main className="flex-1 ml-14 md:ml-56 h-full overflow-y-auto">
-        <div className="max-w-5xl mx-auto px-4 md:px-8 py-6">
-          <div className="mb-5 pb-4 border-b border-edge">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-lg">{navItem?.icon}</span>
-              <h1 className="text-xl font-bold">{navItem?.label}</h1>
+      <main className="flex-1 ml-16 md:ml-60 h-full overflow-y-auto">
+        <div className="max-w-5xl mx-auto px-4 md:px-8 py-7">
+          <div className="mb-6 pb-4 border-b border-edge">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="text-2xl">{navItem?.icon}</span>
+              <h1 className="text-2xl font-black">{navItem?.label}</h1>
             </div>
             <BonusBar/>
           </div>
@@ -1374,8 +1971,9 @@ function App(){
           {tab==="dash"    &&<Dashboard lawyerId={lawyerId}/>}
           {tab==="redact"  &&<Redact/>}
         </div>
-        <div className="border-t border-edge px-8 py-3 text-center text-xs text-dim">
-          3 MUSTs ✓ · 6/6 Bonuses ✓ · Adversary: hidden reservation value · concession gate · per-turn referee · Scoring: analytic rubric + evidence anchoring · Claude Sonnet 4.6 + NVIDIA Nemotron
+        <div className="glow-line"/>
+        <div className="border-t border-edge px-8 py-3.5 text-center text-sm text-dim">
+          3 MUSTs ✓ · 10 Bonus Features ✓ · Adversary: CoT referee + concession gate · 6D IELTS Scoring · Perplexity Legal Search · Coach Agent · HITL · Claude Sonnet 4.6
         </div>
       </main>
     </div>
@@ -1390,10 +1988,8 @@ ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
   function startApp(){
     if(_started)return;
     _started=true;
-    // fade out video overlay
     var vi=document.getElementById("vi");
     if(vi){vi.classList.add("out");setTimeout(function(){vi.style.display="none";},520);}
-    // show loading screen
     var ls=document.getElementById("ls");
     if(ls){ls.style.display="flex";}
     var lb=document.getElementById("lb");
