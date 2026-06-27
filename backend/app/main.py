@@ -76,15 +76,20 @@ def list_scenarios():
 class StartReq(BaseModel):
     scenario_id: str
     lawyer_id: str = "junior_demo"
+    persona: str = "Hardball"
+    difficulty: int | None = None   # None = auto (adaptive)
 
 
 @app.post("/api/session")
 def start_session(req: StartReq):
     sc = load_scenario(req.scenario_id)
-    s = state.new_session(req.scenario_id, sc, req.lawyer_id)
+    s = state.new_session(req.scenario_id, sc, req.lawyer_id,
+                          persona=req.persona, difficulty=req.difficulty)
     state.save(s)
     return {
         "session_id": s["id"],
+        "difficulty": s["difficulty"],
+        "persona": s["persona"],
         "scenario": {
             "id": sc["id"], "arena": sc.get("arena"),
             "clause_name": sc["clause_name"], "background": sc["background"],
@@ -188,6 +193,7 @@ def dashboard(lawyer_id: str):
         "progress": state.get_progress(lawyer_id),
         "dimensions": state.DIMENSIONS,
         "coach_notes": state.get_coach_notes(lawyer_id),
+        "recommended_difficulty": db.recommended_difficulty(lawyer_id),
     }
 
 
