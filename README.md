@@ -16,6 +16,8 @@ Junior lawyers learn by doing — but real clients are expensive mistakes. Whets
 - Blocks unearned concessions via a **concession gate** (independent referee LLM)
 - Adapts difficulty to your historical performance (Beginner → Standard → Advanced)
 - Scores every response with an **evidence-anchored rubric** — every verdict cites the exact turn and quote
+- Runs a **five-layer anti-hallucination stack** so every verdict and concession is grounded in the actual transcript
+- Orchestrates **five specialised agents** (adversary · referee · scorer · coach · red-team) via an explicit Multi-Agent framework
 
 ---
 
@@ -41,6 +43,15 @@ Junior lawyers learn by doing — but real clients are expensive mistakes. Whets
 - **Red/Blue Team Debate** — two AI lawyers debate; you identify the planted flaw
 - **Progress Dashboard** — radial charts, sparklines, streak counter, coaching notes
 
+### AI Safety Architecture
+
+| Layer | Mechanism | Where |
+|---|---|---|
+| **Multi-Agent** | 5 explicit agents (adversary · referee · scorer · coach · red-team) registered in `orchestrator.py`; Coach Agent generates personalised drill plan after every session | `engines/orchestrator.py` |
+| **Chain-of-Thought** | Referee must complete 4-step `_reasoning` chain before `earned` verdict; scorer must fill `_reasoning_chain` per rubric criterion before verdicts | `adversary.py` · `scoring.py` |
+| **Anti-Hallucination** | Quote verification (evidence quotes checked against transcript with fuzzy match); trigger validation (claimed concession trigger matched against scenario's allowed list); self-consistency referee (3 independent calls, majority vote); score clamp (all numerics bounded); schema guard (type enforcement on all JSON outputs) | `engines/grounding.py` |
+| **HITL** | Senior reviewer can flag any rubric verdict via 🚩 button → override modal → `POST /api/score/override`; decisions stored in `score_overrides` table with full audit trail | `db.py` · `main.py` · `frontend/index.html` |
+
 ---
 
 ## Tech Stack
@@ -49,7 +60,11 @@ Junior lawyers learn by doing — but real clients are expensive mistakes. Whets
 Frontend    React 18 (CDN) · Tailwind CSS · Web Speech API
 Backend     FastAPI · Python 3.13 · SQLite (WAL mode)
 AI Models   Claude Sonnet 4.6 (adversary) — OpenRouter
-            Gemini 2.0 Flash (judge/scoring) — Vertex AI (GCP)
+            Gemini 2.0 Flash (judge/scoring/referee) — Vertex AI (GCP)
+Multi-Agent orchestrator.py — 5-agent registry: adversary · referee · scorer · coach · red-team
+CoT         4-step reasoning chain (referee) · per-criterion chain (scorer)
+Anti-Halluc grounding.py — quote verify · trigger validate · majority-vote referee · score clamp · schema guard
+HITL        score_overrides table · /api/score/override · Debrief 🚩 flag UI
 Data        SEC EDGAR EFTS · CUAD (HuggingFace) · EU Cellar SPARQL API
 Safety      Microsoft Presidio PII redaction
 Deployment  Google Cloud Run (europe-west2) · BigQuery corpus table
@@ -98,8 +113,8 @@ gcloud run deploy whetstone \
 | Requirement | Status |
 |---|---|
 | MUST 1 — Real legal scenario (UK IP + Data Privacy) | ✅ GDPR Art 33 · CDPA 1988 · English law M&A |
-| MUST 2 — AI as adversary, not assistant | ✅ Hidden reservation value · concession gate referee |
-| MUST 3 — Objective scoring with specific feedback | ✅ 5-dimension analytic rubric, evidence-anchored per turn |
+| MUST 2 — AI as adversary, not assistant | ✅ Hidden reservation value · concession gate referee · Multi-Agent orchestration |
+| MUST 3 — Objective scoring with specific feedback | ✅ 5-dimension analytic rubric · CoT reasoning chain · evidence-anchored per turn · HITL override |
 | BONUS — Custom UI | ✅ Dark dojo theme, fixed sidebar |
 | BONUS — Persona selector | ✅ Hardball / Slippery / Stone Wall |
 | BONUS — Adaptive difficulty | ✅ 3 levels computed from score history |
@@ -110,6 +125,10 @@ gcloud run deploy whetstone \
 | GCP — Cloud Run deployment | ✅ `europe-west2`, public URL |
 | GCP — Vertex AI Gemini 2.0 Flash | ✅ Judge / scoring / referee calls |
 | GCP — BigQuery corpus | ✅ `whetstone.corpus` table (SEC EDGAR + CUAD clauses) |
+| AI Safety — Anti-hallucination | ✅ 5-layer grounding stack (quote verify · trigger validate · majority vote · clamp · schema) |
+| AI Safety — Multi-Agent | ✅ 5-agent registry · Coach Agent post-session drill plan |
+| AI Safety — Chain-of-Thought | ✅ Mandatory `_reasoning` chain in referee + scorer before verdict |
+| AI Safety — HITL | ✅ Senior reviewer flag → override → audit trail in SQLite |
 
 ---
 
