@@ -1,370 +1,381 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Whetstone · Legal Training Dojo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-tailwind.config = {
-  theme: { extend: {
-    fontFamily: { sans: ['Inter','system-ui','sans-serif'] },
-    colors: {
-      ink: '#070c18', panel: '#0f1629', panel2: '#162036', edge: '#1e2e4a',
-      edge2: '#263654', blade: '#38bdf8', blades: '#0ea5e9',
-      gold: '#f59e0b', golds: '#d97706',
-      ok: '#10b981', danger: '#ef4444', warn: '#f59e0b',
-      muted: '#6b7fa3', dim: '#3a4f6e',
-    },
-    boxShadow: {
-      card: '0 4px 24px 0 rgba(0,0,0,0.35)',
-      glow: '0 0 24px 0 rgba(56,189,248,0.15)',
-      'glow-gold': '0 0 24px 0 rgba(245,158,11,0.18)',
-    },
-    animation: {
-      'rise': 'rise 0.3s ease both',
-      'fade': 'fade 0.25s ease both',
-      'pulse-slow': 'pulse 2.5s ease-in-out infinite',
-    },
-    keyframes: {
-      rise: { from: { opacity: 0, transform: 'translateY(10px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
-      fade: { from: { opacity: 0 }, to: { opacity: 1 } },
-    },
-  }},
-}
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']},
+colors:{ink:'#070c18',panel:'#0f1629',panel2:'#162036',edge:'#1e2e4a',edge2:'#263654',
+blade:'#38bdf8',blades:'#0ea5e9',gold:'#f59e0b',golds:'#d97706',
+ok:'#10b981',danger:'#ef4444',warn:'#f59e0b',muted:'#6b7fa3',dim:'#3a4f6e'},
+boxShadow:{card:'0 4px 24px rgba(0,0,0,.35)',glow:'0 0 28px rgba(56,189,248,.18)','glow-gold':'0 0 28px rgba(245,158,11,.18)'}}}};
 </script>
 <style>
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-  html,body,#root{height:100%;background:#070c18;color:#e2e8f4;font-family:'Inter',system-ui,sans-serif}
-  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#1e2e4a;border-radius:3px}
-  ::-webkit-scrollbar-thumb:hover{background:#263654}
-  input,textarea,select{outline:none}
-  .animate-rise{animation:rise 0.3s ease both}
-  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  .animate-fade{animation:fade 0.25s ease both}
-  @keyframes fade{from{opacity:0}to{opacity:1}}
-  .chat-in{animation:rise 0.28s ease both}
-  .transition-card{transition:border-color .2s, box-shadow .2s, transform .2s}
-  .transition-card:hover{transform:translateY(-1px);box-shadow:0 8px 32px 0 rgba(0,0,0,0.45)}
-  .btn-press:active{transform:scale(0.97)}
-  .radial-progress{transform:rotate(-90deg)stroke-dashoffset:0}
-  #loading-screen{position:fixed;inset:0;background:#070c18;display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
-  #loading-screen.hidden{opacity:0;pointer-events:none}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body,#root{height:100%;background:#070c18;color:#e2e8f4;font-family:'Inter',system-ui,sans-serif}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#1e2e4a;border-radius:3px}
+input,textarea,select{outline:none}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:1}70%{transform:scale(1.4);opacity:0}100%{transform:scale(1.4);opacity:0}}
+.arise{animation:rise .3s ease both}
+.afade{animation:fade .25s ease both}
+.tc{transition:border-color .18s,box-shadow .18s,transform .18s}
+.tc:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(0,0,0,.45)}
+.press:active{transform:scale(.97)}
+#ls{position:fixed;inset:0;background:#070c18;display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
+#ls.out{opacity:0;pointer-events:none}
+.pulse-dot::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #ef4444;animation:pulse-ring 1.4s ease infinite}
+#vi{position:fixed;inset:0;z-index:1001;background:#070c18;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#vi.out{opacity:0;pointer-events:none}
+#vi video{max-width:100%;max-height:90vh;object-fit:contain;border-radius:12px}
+#vi-skip{position:absolute;bottom:32px;right:32px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e2e8f4;font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;padding:8px 18px;border-radius:40px;cursor:pointer;transition:background .2s}
+#vi-skip:hover{background:rgba(255,255,255,.16)}
 </style>
 </head>
 <body>
 
-<div id="loading-screen">
+<div id="vi">
+  <video id="vv" autoplay playsinline src="/intro.mp4"></video>
+  <button id="vi-play" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:1.1rem;font-weight:700;padding:14px 32px;border-radius:40px;cursor:pointer;font-family:Inter,sans-serif;letter-spacing:.05em">▶ Play Intro</button>
+  <button id="vi-skip">Skip ›</button>
+</div>
+
+<div id="ls" style="display:none">
   <div style="text-align:center">
-    <div style="font-size:2.5rem;margin-bottom:12px">⚔️</div>
-    <div style="font-size:1.1rem;font-weight:700;color:#38bdf8;letter-spacing:.05em">WHETSTONE</div>
-    <div style="font-size:.75rem;color:#6b7fa3;margin-top:6px">Loading training environment…</div>
-    <div style="margin-top:20px;width:120px;height:2px;background:#1e2e4a;border-radius:1px;overflow:hidden;margin-inline:auto">
-      <div id="load-bar" style="height:100%;background:#38bdf8;width:0;transition:width 1.5s ease"></div>
+    <div style="font-size:2.8rem;margin-bottom:10px">⚔️</div>
+    <div style="font-size:1.05rem;font-weight:800;color:#38bdf8;letter-spacing:.07em">WHETSTONE</div>
+    <div style="font-size:.72rem;color:#6b7fa3;margin-top:4px">Legal Training Dojo</div>
+    <div style="margin-top:18px;width:100px;height:2px;background:#1e2e4a;border-radius:1px;overflow:hidden;margin-inline:auto">
+      <div id="lb" style="height:100%;background:#38bdf8;width:0;transition:width 1.6s ease"></div>
     </div>
   </div>
 </div>
 
 <div id="root"></div>
 
-<script type="text/plain" id="appsrc">
-const { useState, useEffect, useRef, useCallback } = React;
-const API = "http://localhost:8000";
+<script type="text/plain" id="src">
+const {useState,useEffect,useRef,useCallback,useMemo}=React;
+const API="http://localhost:8000";
 
-const ARENA_META = {
-  negotiation_table: { icon: "⚖️",  label: "Negotiation Table", color: "blade" },
-  litigation:        { icon: "🏛️", label: "Litigation Sparring", color: "danger" },
-  hot_seat:          { icon: "🔥",  label: "The Hot Seat",       color: "gold"  },
-  difficult_client:  { icon: "🗣️", label: "Difficult Client",   color: "ok"    },
+const ARENA_META={
+  negotiation_table:{icon:"⚖️",label:"Negotiation Table",color:"blade",tagColor:"bg-blue-500/15 text-blue-300 border-blue-500/30"},
+  litigation:       {icon:"🏛️",label:"Litigation Sparring",color:"danger",tagColor:"bg-red-500/15 text-red-300 border-red-500/30"},
+  hot_seat:         {icon:"🔥",label:"The Hot Seat",      color:"gold", tagColor:"bg-amber-500/15 text-amber-300 border-amber-500/30"},
+  difficult_client: {icon:"🗣️",label:"Difficult Client",  color:"ok",   tagColor:"bg-emerald-500/15 text-emerald-300 border-emerald-500/30"},
 };
-const DIM_ICONS = {
-  "Position Defense":    "🛡️",
-  "Concession Strategy": "♟️",
-  "Anchoring & Offers":  "⚓",
-  "Pressure Resistance": "💪",
-  "Legal Reasoning":     "⚖️",
+const DIFF_META={
+  1:{label:"Beginner",  color:"text-ok  bg-ok/10 border-ok/25",    icon:"🟢"},
+  2:{label:"Standard",  color:"text-gold bg-gold/10 border-gold/25",icon:"🟡"},
+  3:{label:"Advanced",  color:"text-danger bg-danger/10 border-danger/25",icon:"🔴"},
 };
+const PERSONA_META={
+  Hardball:  {icon:"🥊",desc:"Aggressive. Blunt pressure. Every position stated as final."},
+  Slippery:  {icon:"🎭",desc:"Charming & evasive. Vague assurances. Quietly guards the floor."},
+  "Stone Wall":{icon:"🧱",desc:"Passive resistance. Repeats positions. Waits for airtight case."},
+};
+const DIMS=["Position Defense","Concession Strategy","Anchoring & Offers","Pressure Resistance","Legal Reasoning"];
+const DIM_ICONS={"Position Defense":"🛡️","Concession Strategy":"♟️","Anchoring & Offers":"⚓","Pressure Resistance":"💪","Legal Reasoning":"⚖️"};
 
-// ── Utilities ────────────────────────────────────────────────────────────────
-
-const api = async (path, body) => {
-  const opts = body
-    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
-    : {};
+const api=async(path,body)=>{
+  const opts=body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{};
   let r;
-  try {
-    r = await fetch(API + path, opts);
-  } catch (err) {
-    const msg = String(err?.message || err);
-    if (msg === "Failed to fetch" || msg.includes("NetworkError") || msg.includes("Load failed")) {
-      throw new Error("Cannot reach backend at " + API + " — start: uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload");
+  try{
+    r=await fetch(API+path,opts);
+  }catch(err){
+    const msg=String(err?.message||err);
+    if(msg==="Failed to fetch"||msg.includes("NetworkError")||msg.includes("Load failed")){
+      throw new Error("Cannot reach backend at "+API+" — start: uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload");
     }
     throw err;
   }
-  if (!r.ok) {
-    const t = await r.text();
-    let detail = t;
-    try {
-      const j = JSON.parse(t);
-      if (j.detail) detail = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail);
-    } catch { /* use raw body */ }
-    throw new Error(detail || ("HTTP " + r.status));
+  if(!r.ok){
+    const t=await r.text();
+    let detail=t;
+    try{const j=JSON.parse(t);if(j.detail)detail=typeof j.detail==="string"?j.detail:JSON.stringify(j.detail);}catch{}
+    throw new Error(detail||("HTTP "+r.status));
   }
   return r.json();
 };
+const cl=(...a)=>a.filter(Boolean).join(" ");
 
-const cls = (...a) => a.filter(Boolean).join(" ");
-
-// ── Atoms ─────────────────────────────────────────────────────────────────────
-
-const Badge = ({ children, color = "blade" }) => {
-  const map = { blade:"bg-blade/10 text-blade border-blade/30", gold:"bg-gold/10 text-gold border-gold/30",
-                ok:"bg-ok/10 text-ok border-ok/30", danger:"bg-danger/10 text-danger border-danger/30",
-                muted:"bg-edge/50 text-muted border-edge" };
-  return <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${map[color]||map.blade}`}>{children}</span>;
+/* ── Atoms ── */
+const Badge=({children,color="blade",className=""})=>{
+  const map={blade:"bg-blade/10 text-blade border-blade/30",gold:"bg-gold/10 text-gold border-gold/30",
+             ok:"bg-ok/10 text-ok border-ok/30",danger:"bg-danger/10 text-danger border-danger/30",
+             muted:"bg-edge/50 text-muted border-edge"};
+  return<span className={cl("text-xs font-semibold px-2 py-0.5 rounded-full border",map[color]||map.blade,className)}>{children}</span>;
 };
-
-const Btn = ({ children, onClick, disabled, kind = "primary", size = "md", className="" }) => {
-  const sz = { sm:"px-3 py-1.5 text-xs", md:"px-4 py-2 text-sm", lg:"px-5 py-2.5 text-base" };
-  const ki = {
-    primary:  "bg-blade text-ink font-semibold hover:bg-blades",
-    gold:     "bg-gold text-ink font-semibold hover:bg-golds",
-    ghost:    "bg-panel2 text-muted border border-edge hover:text-white hover:border-edge2",
-    danger:   "bg-danger/10 text-danger border border-danger/30 hover:bg-danger/20",
-  };
-  return (
-    <button
-      onClick={onClick} disabled={disabled}
-      className={cls(
-        "rounded-xl font-medium transition-all duration-150 btn-press",
-        "disabled:opacity-40 disabled:cursor-not-allowed",
-        sz[size], ki[kind], className
-      )}
-    >{children}</button>
-  );
+const Btn=({children,onClick,disabled,kind="primary",size="md",className=""})=>{
+  const sz={sm:"px-3 py-1.5 text-xs",md:"px-4 py-2 text-sm",lg:"px-5 py-2.5 text-base"};
+  const ki={primary:"bg-blade text-ink font-semibold hover:bg-blades",
+            gold:"bg-gold text-ink font-semibold hover:bg-golds",
+            ghost:"bg-panel2 text-muted border border-edge hover:text-white hover:border-edge2",
+            danger:"bg-danger/10 text-danger border border-danger/30 hover:bg-danger/20"};
+  return<button onClick={onClick} disabled={disabled}
+    className={cl("rounded-xl font-medium transition-all duration-150 press disabled:opacity-40 disabled:cursor-not-allowed",sz[size],ki[kind],className)}
+  >{children}</button>;
 };
-
-const Card = ({ children, className = "", onClick, glow }) =>
-  <div
-    onClick={onClick}
-    className={cls(
-      "bg-panel border border-edge rounded-2xl shadow-card",
-      onClick && "cursor-pointer transition-card hover:border-edge2",
-      glow && "shadow-glow border-blade/30",
-      className
-    )}
+const Card=({children,className="",onClick,glow})=>
+  <div onClick={onClick}
+    className={cl("bg-panel border border-edge rounded-2xl shadow-card",
+      onClick&&"cursor-pointer tc hover:border-edge2",glow&&"shadow-glow border-blade/30",className)}
   >{children}</div>;
-
-const Spinner = ({ size = 20 }) => (
+const Spinner=({size=20})=>
   <svg className="animate-spin" width={size} height={size} viewBox="0 0 24 24" fill="none">
     <circle cx="12" cy="12" r="10" stroke="#1e2e4a" strokeWidth="3"/>
     <path d="M12 2a10 10 0 0 1 10 10" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round"/>
-  </svg>
-);
+  </svg>;
 
-const RadialProgress = ({ score, max, dim, size = 80 }) => {
-  const pct = max > 0 ? Math.min(100, Math.round(100 * score / max)) : 0;
-  const r = 30, circ = 2 * Math.PI * r;
-  const active = max > 0;
-  const color = pct >= 75 ? "#10b981" : pct >= 40 ? "#f59e0b" : active ? "#38bdf8" : "#263654";
-  return (
+const RadialProgress=({score,max,dim,size=80})=>{
+  const pct=max>0?Math.min(100,Math.round(100*score/max)):0;
+  const r=30,circ=2*Math.PI*r,active=max>0;
+  const color=pct>=75?"#10b981":pct>=40?"#f59e0b":active?"#38bdf8":"#263654";
+  return(
     <div className="flex flex-col items-center gap-1.5">
       <svg width={size} height={size} viewBox="0 0 80 80">
         <circle cx="40" cy="40" r={r} fill="none" stroke="#1e2e4a" strokeWidth="6"/>
         <circle cx="40" cy="40" r={r} fill="none" stroke={color} strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={`${(pct / 100) * circ} ${circ}`}
-          transform="rotate(-90 40 40)" style={{transition:"stroke-dasharray 0.8s ease"}}/>
+          strokeLinecap="round" strokeDasharray={`${(pct/100)*circ} ${circ}`}
+          transform="rotate(-90 40 40)" style={{transition:"stroke-dasharray .9s ease"}}/>
         <text x="40" y="44" textAnchor="middle" fontSize="15" fontWeight="700"
-          fill={active ? "#e2e8f4" : "#3a4f6e"}>{pct}%</text>
+          fill={active?"#e2e8f4":"#3a4f6e"}>{pct}%</text>
       </svg>
       <div className="text-center">
-        <div className={`text-xs font-medium ${active ? "text-white" : "text-dim"}`}>
-          {DIM_ICONS[dim]} {dim}
-        </div>
+        <div className={cl("text-xs font-medium",active?"text-white":"text-dim")}>{DIM_ICONS[dim]} {dim}</div>
         <div className="text-[10px] text-muted">{score}/{max} pts</div>
       </div>
     </div>
   );
 };
 
-// ── DOJO view ─────────────────────────────────────────────────────────────────
+/* ── Voice hook ── */
+function useVoice(onResult){
+  const [listening,setListening]=useState(false);
+  const recRef=useRef(null);
+  const SR=typeof window!=="undefined"&&(window.SpeechRecognition||window.webkitSpeechRecognition);
+  const toggle=()=>{
+    if(!SR){alert("Voice mode requires Chrome or Edge.");return;}
+    if(listening){recRef.current?.stop();setListening(false);return;}
+    const rec=new SR();
+    rec.continuous=false;rec.interimResults=true;rec.lang="en-GB";
+    rec.onstart=()=>setListening(true);
+    rec.onend=()=>setListening(false);
+    rec.onresult=e=>{
+      const txt=Array.from(e.results).map(r=>r[0].transcript).join("");
+      onResult(txt,e.results[e.results.length-1].isFinal);
+    };
+    rec.start();recRef.current=rec;
+  };
+  return{listening,toggle,supported:!!SR};
+}
 
-function Dojo({ lawyerId, goDebrief }) {
-  const [scenarios, setScenarios] = useState([]);
-  const [sc, setSc] = useState(null);
-  const [sessionId, setSessionId] = useState(null);
-  const [msgs, setMsgs] = useState([]);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [laws, setLaws] = useState([]);
-  const [showLaws, setShowLaws] = useState(false);
-  const [bqRef, setBqRef] = useState(null);
-  const [showBq, setShowBq] = useState(false);
-  const endRef = useRef();
+function Dojo({lawyerId,goDebrief}){
+  const [scenarios,setScenarios]=useState([]);
+  const [picking,setPicking]=useState(null);
+  const [persona,setPersona]=useState("Hardball");
+  const [sc,setSc]=useState(null);
+  const [sessionId,setSessionId]=useState(null);
+  const [sessionMeta,setSessionMeta]=useState(null);
+  const [msgs,setMsgs]=useState([]);
+  const [input,setInput]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [laws,setLaws]=useState([]);
+  const [showLaws,setShowLaws]=useState(false);
+  const [bqRef,setBqRef]=useState(null);
+  const [showBq,setShowBq]=useState(false);
+  const [rewindTurn,setRewindTurn]=useState(null);
+  const endRef=useRef();
 
-  useEffect(() => { api("/api/scenarios").then(setScenarios).catch(console.error); }, []);
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+  useEffect(()=>{api("/api/scenarios").then(setScenarios).catch(console.error);},[]);
+  useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});},[msgs]);
 
-  const start = async (s) => {
+  const start=async(s,chosenPersona)=>{
     setBusy(true);
-    try {
-      const r = await api("/api/session", { scenario_id: s.id, lawyer_id: lawyerId });
-      setSc(r.scenario); setSessionId(r.session_id); setMsgs([]);
-      setBqRef(r.bq_context || null);
-      setShowBq(!!r.bq_context);
-      if (s.arena === "litigation") {
-        setLaws([]);
-      } else {
-        api(`/api/cellar/scenario/${s.id}`).then(setLaws).catch(() => {});
-      }
-    } catch (e) { alert(e.message); }
+    try{
+      const r=await api("/api/session",{scenario_id:s.id,lawyer_id:lawyerId,persona:chosenPersona});
+      setSc(r.scenario);setSessionId(r.session_id);setSessionMeta(r);setMsgs([]);
+      setBqRef(r.bq_context||null);setShowBq(!!r.bq_context);
+      if(s.arena==="litigation"){setLaws([]);}
+      else{api(`/api/cellar/scenario/${s.id}`).then(setLaws).catch(()=>{});}
+    }catch(e){alert(e.message);}
     setBusy(false);
   };
 
-  const send = async () => {
-    if (!input.trim() || busy) return;
-    const m = input.trim(); setInput(""); setBusy(true);
-    setMsgs(x => [...x, { role: "user", content: m }]);
-    try {
-      const r = await api("/api/turn", { session_id: sessionId, message: m });
-      setMsgs(x => [...x, { role: "adv", content: r.reply, ...r }]);
-    } catch (e) { setMsgs(x => [...x, { role: "adv", content: "[Error] " + (e.message || e) }]); }
+  const send=async()=>{
+    if(!input.trim()||busy)return;
+    const m=input.trim();setInput("");setBusy(true);
+    setMsgs(x=>[...x,{role:"user",content:m}]);
+    try{
+      const r=await api("/api/turn",{session_id:sessionId,message:m});
+      setMsgs(x=>[...x,{role:"adv",content:r.reply,...r}]);
+    }catch(e){setMsgs(x=>[...x,{role:"adv",content:"[Error] "+(e.message||e)}]);}
     setBusy(false);
   };
 
-  const endRound = async () => {
+  const endRound=async()=>{
     setBusy(true);
-    try { const r = await api("/api/score", { session_id: sessionId }); goDebrief(r, sc); }
-    catch (e) { alert(e.message); } setBusy(false);
+    try{const r=await api("/api/score",{session_id:sessionId});goDebrief(r,sc,msgs);}
+    catch(e){alert(e.message);}setBusy(false);
   };
 
-  // Scenario select screen
-  if (!sessionId) return (
-    <div className="animate-fade">
+  const {listening,toggle:toggleVoice,supported:voiceOk}=useVoice((txt,isFinal)=>setInput(txt));
+
+  // ── Persona picker screen ──
+  if(picking&&!sessionId)return(
+    <div className="afade max-w-lg mx-auto">
+      <Card className="p-6">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-lg">{ARENA_META[picking.arena]?.icon}</span>
+          <span className="font-bold">{picking.clause_name}</span>
+        </div>
+        <p className="text-xs text-muted mb-5">{picking.background?.slice(0,140)}…</p>
+        <div className="text-sm font-semibold mb-3">Choose your opponent's style:</div>
+        <div className="space-y-2 mb-5">
+          {Object.entries(PERSONA_META).map(([k,v])=>(
+            <button key={k} onClick={()=>setPersona(k)}
+              className={cl("w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all",
+                persona===k?"border-blade bg-blade/8 text-white":"border-edge bg-panel2 text-muted hover:border-edge2 hover:text-white")}>
+              <span className="text-xl shrink-0">{v.icon}</span>
+              <div>
+                <div className="font-semibold text-sm">{k}</div>
+                <div className="text-xs opacity-70">{v.desc}</div>
+              </div>
+              {persona===k&&<span className="ml-auto text-blade">✓</span>}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <Btn kind="ghost" onClick={()=>setPicking(null)}>← Back</Btn>
+          <Btn onClick={()=>start(picking,persona)} disabled={busy} className="flex-1">
+            {busy?<><Spinner size={14}/> Starting…</>:"Begin Round →"}
+          </Btn>
+        </div>
+      </Card>
+    </div>
+  );
+
+  // ── Scenario select ──
+  if(!sessionId)return(
+    <div className="afade">
       <div className="mb-6">
         <h2 className="text-xl font-bold mb-1">Choose Your Arena</h2>
-        <p className="text-sm text-muted">Pick a scenario and step into the ring. The AI opponent will not let you win without earning it.</p>
+        <p className="text-sm text-muted">UK IP Law & Data Privacy — three scenarios. Pick one and step into the ring. The AI opponent will not fold just because you sound confident.</p>
       </div>
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {scenarios.map(s => {
-          const meta = ARENA_META[s.arena] || ARENA_META.negotiation_table;
-          return (
-            <Card key={s.id} className="p-5 transition-card hover:border-edge2 flex flex-col gap-3">
-              <div className="flex items-center gap-2">
+        {scenarios.map(s=>{
+          const meta=ARENA_META[s.arena]||ARENA_META.negotiation_table;
+          return(
+            <Card key={s.id} className="p-5 flex flex-col gap-3 tc hover:border-edge2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xl">{meta.icon}</span>
-                <Badge color={meta.color}>{meta.label}</Badge>
+                <span className={cl("text-xs font-semibold px-2 py-0.5 rounded-full border",meta.tagColor)}>{meta.label}</span>
                 <Badge color="muted">{s.difficulty}</Badge>
               </div>
               <div>
-                <h3 className="font-bold text-base mb-1">{s.clause_name}</h3>
-                <p className="text-xs text-muted leading-relaxed">{s.background}</p>
+                <h3 className="font-bold text-[15px] mb-1 leading-snug">{s.clause_name}</h3>
+                <p className="text-xs text-muted leading-relaxed">{s.background?.slice(0,160)}…</p>
               </div>
-              <div className="text-xs">
-                <span className="text-dim">Your role: </span>
-                <span className="text-white font-medium">{s.user_role}</span>
-              </div>
-              {s.user_goals?.must_have && (
+              <div className="text-xs"><span className="text-dim">Your role: </span><span className="text-white font-medium">{s.user_role}</span></div>
+              {s.user_goals?.must_have&&(
                 <ul className="space-y-1">
-                  {s.user_goals.must_have.map((g, i) => (
-                    <li key={i} className="text-xs text-muted flex gap-1.5">
-                      <span className="text-blade mt-0.5">✓</span><span>{g}</span>
-                    </li>
-                  ))}
+                  {s.user_goals.must_have.map((g,i)=>
+                    <li key={i} className="text-xs text-muted flex gap-1.5"><span className="text-blade mt-0.5 shrink-0">✓</span><span>{g}</span></li>
+                  )}
                 </ul>
               )}
               <div className="mt-auto pt-2">
-                <Btn onClick={() => start(s)} disabled={busy}>
-                  {busy ? "Starting…" : "Enter Arena →"}
-                </Btn>
+                <Btn onClick={()=>setPicking(s)} disabled={busy}>Choose Opponent →</Btn>
               </div>
             </Card>
           );
         })}
-        {!scenarios.length && (
-          <p className="text-muted text-sm col-span-3">Loading scenarios… (make sure the server is running on :8000)</p>
-        )}
+        {!scenarios.length&&<p className="text-muted text-sm col-span-3">Loading scenarios… (ensure server is running on :8000)</p>}
       </div>
     </div>
   );
 
-  // Chat arena
-  const arena = ARENA_META[sc?.arena] || ARENA_META.negotiation_table;
-  return (
-    <div className="flex flex-col h-[calc(100vh-120px)] animate-fade">
-      {/* Header bar */}
-      <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">{arena.icon}</span>
-          <div>
-            <div className="font-bold text-sm">{sc?.clause_name}</div>
-            <div className="text-xs text-muted">{sc?.jurisdiction} · You are {sc?.user_role}</div>
+  // ── Chat arena ──
+  const arena=ARENA_META[sc?.arena]||ARENA_META.negotiation_table;
+  const diff=sessionMeta?.difficulty||2;
+  const diffMeta=DIFF_META[diff];
+  const highlightTurn=rewindTurn;
+
+  return(
+    <div className="flex flex-col h-[calc(100vh-120px)] afade">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-lg shrink-0">{arena.icon}</span>
+          <div className="min-w-0">
+            <div className="font-bold text-sm truncate">{sc?.clause_name}</div>
+            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span className="text-[10px] text-muted">{sc?.jurisdiction}</span>
+              <span className={cl("text-[10px] font-semibold px-1.5 py-0.5 rounded-full border",diffMeta.color)}>
+                {diffMeta.icon} {diffMeta.label}
+              </span>
+              <span className="text-[10px] text-muted">{PERSONA_META[sessionMeta?.persona]?.icon} {sessionMeta?.persona}</span>
+            </div>
           </div>
         </div>
-        <div className="flex gap-2">
-          {bqRef && (
-            <Btn kind="ghost" size="sm" onClick={() => setShowBq(!showBq)}>
-              {bqRef.mode === "uk" ? "⚖️ UK Case Ref" : "🏛️ SCOTUS Ref"} ({bqRef.citation || bqRef.case_id})
+        <div className="flex gap-2 flex-wrap">
+          {bqRef&&(
+            <Btn kind="ghost" size="sm" onClick={()=>setShowBq(!showBq)}>
+              {bqRef.mode==="uk"?"⚖️ UK Case Ref":"🏛️ SCOTUS Ref"} ({bqRef.citation||bqRef.case_id})
             </Btn>
           )}
-          {laws.length > 0 && (
-            <Btn kind="ghost" size="sm" onClick={() => setShowLaws(!showLaws)}>
-              📜 EU Law ({laws.length})
-            </Btn>
-          )}
-          <Btn kind="gold" onClick={endRound} disabled={busy || msgs.length < 2}>
-            End Round · Score
-          </Btn>
-          <Btn kind="ghost" size="sm" onClick={() => { setSessionId(null); setSc(null); setMsgs([]); setLaws([]); setBqRef(null); setShowBq(false); }}>
-            ← Exit
-          </Btn>
+          {laws.length>0&&<Btn kind="ghost" size="sm" onClick={()=>setShowLaws(!showLaws)}>📜 EU Law ({laws.length})</Btn>}
+          <Btn kind="gold" onClick={endRound} disabled={busy||msgs.length<2}>End Round · Score</Btn>
+          <Btn kind="ghost" size="sm" onClick={()=>{setSessionId(null);setSc(null);setMsgs([]);setLaws([]);setBqRef(null);setShowBq(false);setPicking(null);}}>← Exit</Btn>
         </div>
       </div>
 
-      {/* BigQuery SCOTUS reference panel */}
-      {showBq && bqRef && (
-        <Card className="p-3 mb-3 bg-panel2 border-danger/20 animate-rise">
+      {showBq&&bqRef&&(
+        <Card className="p-3 mb-3 bg-panel2 border-danger/20 arise">
           <div className="text-xs font-semibold text-danger mb-2">
-            {bqRef.mode === "uk"
-              ? `⚖️ UK Judgment Reference (BigQuery · ${bqRef.source || "whetstone_legal"})`
-              : `🏛️ SCOTUS Oral Argument Reference (BigQuery · ${bqRef.source || "whetstone_legal"})`}
+            {bqRef.mode==="uk"
+              ?`⚖️ UK Judgment Reference (BigQuery · ${bqRef.source||"whetstone_legal"})`
+              :`🏛️ SCOTUS Oral Argument Reference (BigQuery · ${bqRef.source||"whetstone_legal"})`}
           </div>
-          <div className="text-xs font-medium text-white mb-1">{bqRef.case_title || bqRef.case_id}</div>
+          <div className="text-xs font-medium text-white mb-1">{bqRef.case_title||bqRef.case_id}</div>
           <div className="text-[10px] text-dim mb-2">
-            {bqRef.citation ? `${bqRef.citation} · ` : ""}{bqRef.court || ""}{bqRef.bq_hits ? ` · ${bqRef.bq_hits} keyword hits` : ""}
+            {bqRef.citation?`${bqRef.citation} · `:""}{bqRef.court||""}{bqRef.bq_hits?` · ${bqRef.bq_hits} keyword hits`:""}
           </div>
-          {bqRef.mode === "uk" ? (
+          {bqRef.mode==="uk"?(
             <>
-              {(bqRef.challenge_lines || []).slice(0, 4).map((q, i) => (
+              {(bqRef.challenge_lines||[]).slice(0,4).map((q,i)=>(
                 <div key={i} className="text-xs text-muted mb-1.5 pl-2 border-l-2 border-danger/40">{q}</div>
               ))}
-              {bqRef.source_url && (
+              {bqRef.source_url&&(
                 <a href={bqRef.source_url} target="_blank" rel="noreferrer" className="text-[10px] text-blade mt-1 inline-block">View on Find Case Law ↗</a>
               )}
             </>
-          ) : (
-            (bqRef.justice_questions || []).slice(0, 4).map((q, i) => (
+          ):(
+            (bqRef.justice_questions||[]).slice(0,4).map((q,i)=>(
               <div key={i} className="text-xs text-muted mb-1.5 pl-2 border-l-2 border-danger/40">
                 <span className="text-danger font-medium">Justice: </span>{q}
               </div>
             ))
           )}
-          {!bqRef.available && (
+          {!bqRef.available&&(
             <div className="text-[10px] text-warn mt-1">Fallback mode: {bqRef.error}</div>
           )}
         </Card>
       )}
 
-      {/* EU law panel */}
-      {showLaws && laws.length > 0 && (
-        <Card className="p-3 mb-3 bg-panel2 border-blade/20 animate-rise">
-          <div className="text-xs font-semibold text-blade mb-2">📜 Relevant EU Law Sources (Cellar API)</div>
-          {laws.map((l, i) => (
+      {/* EU Law panel */}
+      {showLaws&&laws.length>0&&(
+        <Card className="p-3 mb-3 border-blade/20 arise">
+          <div className="text-xs font-semibold text-blade mb-2">📜 Relevant EU Law (Cellar API)</div>
+          {laws.map((l,i)=>(
             <div key={i} className="mb-2 last:mb-0">
               <div className="text-xs font-medium text-white">{l.title}</div>
               <p className="text-xs text-muted mt-0.5 leading-relaxed">{l.text}</p>
@@ -374,147 +385,179 @@ function Dojo({ lawyerId, goDebrief }) {
         </Card>
       )}
 
-      {/* Chat area */}
+      {/* Chat */}
       <Card className="flex-1 p-4 overflow-y-auto space-y-3 min-h-0">
-        <div className="text-xs text-muted bg-panel2 rounded-xl p-3 border border-edge leading-relaxed">
-          📋 {sc?.background}
-        </div>
-        {sc?.user_goals?.must_have && (
+        <div className="text-xs text-muted bg-panel2 rounded-xl p-3 border border-edge leading-relaxed">📋 {sc?.background}</div>
+        {sc?.user_goals?.must_have&&(
           <div className="text-xs bg-panel2 rounded-xl p-3 border border-edge space-y-1">
             <div className="text-blade font-semibold mb-1">Your Objectives</div>
-            {sc.user_goals.must_have.map((g, i) => (
-              <div key={i} className="flex gap-1.5 text-muted"><span className="text-blade">✓</span>{g}</div>
-            ))}
+            {sc.user_goals.must_have.map((g,i)=>
+              <div key={i} className="flex gap-1.5 text-muted"><span className="text-blade shrink-0">✓</span>{g}</div>
+            )}
           </div>
         )}
-        {msgs.map((m, i) => (
-          <div key={i} className={`chat-in flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={cls(
-              "max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-card",
-              m.role === "user" ? "bg-blade text-ink font-medium" : "bg-panel2 border border-edge"
-            )}>
-              <div className={`text-[10px] uppercase tracking-widest font-semibold mb-1.5 ${m.role === "user" ? "text-ink/60" : "text-muted"}`}>
-                {m.role === "user" ? "You" : (sc?.arena === "litigation" ? "Senior Partner" : "Opposing Counsel")}
+        {msgs.map((m,i)=>{
+          const turnNum=Math.ceil((i)/2)+1;
+          const isHighlight=highlightTurn&&turnNum===highlightTurn&&m.role==="user";
+          const advLabel=sc?.arena==="litigation"?"Senior Partner":"Opposing Counsel";
+          return(
+            <div key={i} id={`turn-${turnNum}`}
+              className={cl("flex arise",m.role==="user"?"justify-end":"justify-start")}>
+              <div className={cl("max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                m.role==="user"?"bg-blade text-ink font-medium":"bg-panel2 border border-edge",
+                isHighlight&&"ring-2 ring-gold ring-offset-1 ring-offset-panel")}>
+                <div className={cl("text-[10px] uppercase tracking-widest font-semibold mb-1.5",
+                  m.role==="user"?"text-ink/60":"text-muted")}>
+                  {m.role==="user"?"You":advLabel}
+                  {m.role==="user"&&<span className="ml-1 opacity-50">Turn {Math.ceil(i/2)+1}</span>}
+                </div>
+                <div className="whitespace-pre-wrap">{m.content}</div>
+                {m.role==="adv"&&m.conceded&&(
+                  <div className="mt-2 text-xs font-medium text-ok">⚖️ Concession earned: {m.concession_detail}</div>
+                )}
+                {m.role==="adv"&&m.gate&&!m.conceded&&(
+                  <div className="mt-2 text-xs text-warn">🚧 Gate blocked: {m.gate.reason}</div>
+                )}
               </div>
-              <div className="whitespace-pre-wrap">{m.content}</div>
-              {m.role === "adv" && m.conceded && (
-                <div className="mt-2 text-xs font-medium text-ok flex items-center gap-1">
-                  ⚖️ Concession earned: {m.concession_detail}
-                </div>
-              )}
-              {m.role === "adv" && m.gate && !m.conceded && (
-                <div className="mt-2 text-xs text-warn flex items-center gap-1">
-                  🚧 Gate blocked: {m.gate.reason}
-                </div>
-              )}
             </div>
-          </div>
-        ))}
-        {busy && (
+          );
+        })}
+        {busy&&(
           <div className="flex justify-start">
             <div className="bg-panel2 border border-edge rounded-2xl px-4 py-3 flex items-center gap-2">
-              <Spinner size={14}/><span className="text-xs text-muted">Opposing counsel is thinking…</span>
+              <Spinner size={14}/><span className="text-xs text-muted">Opposing counsel thinking…</span>
             </div>
           </div>
         )}
-        <div ref={endRef} />
+        <div ref={endRef}/>
       </Card>
 
       {/* Input */}
       <div className="flex gap-2 mt-3">
-        <input
-          value={input} onChange={e => setInput(e.target.value)}
-          onKeyDown={e => e.key === "Enter" && !e.shiftKey && send()}
-          placeholder="Make your move: offer, argue, counter-propose…"
-          className="flex-1 bg-panel2 border border-edge rounded-xl px-4 py-3 text-sm text-white placeholder-muted focus:border-blade transition-colors"
-        />
-        <Btn onClick={send} disabled={busy || !input.trim()}>Send</Btn>
+        {voiceOk&&(
+          <button onClick={toggleVoice}
+            className={cl("shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-all relative",
+              listening?"bg-danger/20 border border-danger text-danger":"bg-panel2 border border-edge text-muted hover:border-edge2 hover:text-white")}>
+            {listening&&<span className="pulse-dot absolute inset-0 rounded-xl"/>}
+            🎙️
+          </button>
+        )}
+        <input value={input} onChange={e=>setInput(e.target.value)}
+          onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()}
+          placeholder={listening?"Listening… (speak now)":"Make your move — offer, argue, counter-propose…"}
+          className="flex-1 bg-panel2 border border-edge rounded-xl px-4 py-3 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
+        <Btn onClick={send} disabled={busy||!input.trim()}>Send</Btn>
       </div>
     </div>
   );
 }
 
-// ── DEBRIEF view ──────────────────────────────────────────────────────────────
-
-function Debrief({ data, sc, replay }) {
-  if (!data) return (
-    <div className="animate-fade text-center py-20">
+/* ── DEBRIEF ── */
+function Debrief({data,sc,rawMsgs,replay}){
+  const [rewindOpen,setRewindOpen]=useState(false);
+  if(!data)return(
+    <div className="afade text-center py-20">
       <div className="text-4xl mb-4">📊</div>
       <p className="text-muted">Complete a round in the Dojo to see your debrief here.</p>
       <div className="mt-4"><Btn onClick={replay}>Go to Dojo →</Btn></div>
     </div>
   );
+  const dims=data.dimension_scores||{};
+  const overall=data.overall_score||0;
+  const ring=overall>=75?"text-ok":overall>=45?"text-gold":"text-blade";
+  const grade=overall>=85?"A":overall>=70?"B":overall>=55?"C":overall>=40?"D":"F";
+  const gradeColor=overall>=85?"text-ok":overall>=70?"text-gold":overall>=55?"text-warn":"text-danger";
+  const tp=data.turning_point;
+  const tpTurn=tp?.turn;
 
-  const dims = data.dimension_scores || {};
-  const overall = data.overall_score || 0;
-  const ring = overall >= 75 ? "text-ok" : overall >= 45 ? "text-gold" : "text-blade";
-
-  return (
-    <div className="animate-fade space-y-5">
-      {/* Score hero */}
-      <Card className="p-6" glow={overall >= 75}>
+  return(
+    <div className="afade space-y-5">
+      {/* Hero */}
+      <Card className="p-6" glow={overall>=75}>
         <div className="flex flex-col md:flex-row items-center gap-6">
           <div className="text-center shrink-0">
-            <div className={`text-7xl font-black ${ring}`}>{overall}</div>
-            <div className="text-muted text-sm mt-1">/ 100</div>
+            <div className={cl("text-7xl font-black",ring)}>{overall}</div>
+            <div className="text-muted text-xs mt-0.5">/ 100</div>
+            <div className={cl("text-4xl font-black mt-1",gradeColor)}>{grade}</div>
           </div>
           <div className="flex-1">
-            <div className="text-lg font-bold mb-2">{sc?.clause_name}</div>
+            <div className="text-base font-bold mb-2">{sc?.clause_name}</div>
             <p className="text-sm text-muted leading-relaxed">{data.summary}</p>
             <div className="mt-4 flex gap-2 flex-wrap">
               <Btn kind="gold" onClick={replay}>↻ Try Again</Btn>
+              {tp&&tpTurn&&<Btn kind="ghost" onClick={()=>setRewindOpen(true)}>⏪ Replay Turning Point</Btn>}
             </div>
           </div>
         </div>
       </Card>
 
-      {/* Dimension radials */}
+      {/* Turning point replay modal */}
+      {rewindOpen&&tp&&(
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={()=>setRewindOpen(false)}>
+          <div className="bg-panel border border-gold/30 rounded-2xl p-6 max-w-xl w-full shadow-glow-gold" onClick={e=>e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-bold text-gold flex items-center gap-2">⏪ Turning Point — Turn {tpTurn}</h3>
+              <button onClick={()=>setRewindOpen(false)} className="text-muted hover:text-white text-lg">✕</button>
+            </div>
+            {/* Show the relevant exchange */}
+            {rawMsgs&&rawMsgs.slice(0).filter((_,i)=>Math.ceil((i)/2)+1===tpTurn||(i>0&&Math.ceil((i-1)/2)+1===tpTurn)).map((m,i)=>(
+              <div key={i} className={cl("mb-2 rounded-xl px-3 py-2.5 text-sm border",
+                m.role==="user"?"bg-blade/10 border-blade/20 text-white":"bg-panel2 border-edge text-muted")}>
+                <div className="text-[10px] uppercase tracking-widest font-semibold mb-1 opacity-60">{m.role==="user"?"You":"Opponent"}</div>
+                <div className="whitespace-pre-wrap">{m.content}</div>
+              </div>
+            ))}
+            <div className="mt-4 bg-panel2 border border-ok/20 rounded-xl p-3">
+              <div className="text-xs font-semibold text-ok mb-1">What actually happened</div>
+              <p className="text-sm text-muted">{tp.what_happened}</p>
+            </div>
+            <div className="mt-3 bg-panel2 border border-gold/20 rounded-xl p-3">
+              <div className="text-xs font-semibold text-gold mb-1">Stronger play</div>
+              <p className="text-sm">{tp.stronger_play}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Dimensions */}
       <Card className="p-5">
         <h3 className="font-bold mb-4 text-sm">Skill Dimensions</h3>
         <div className="grid grid-cols-3 md:grid-cols-5 gap-4 justify-items-center">
-          {Object.entries(dims).map(([d, v]) => (
-            <RadialProgress key={d} dim={d} score={v.score || 0} max={v.max || 0} />
-          ))}
+          {DIMS.map(d=><RadialProgress key={d} dim={d} score={dims[d]?.score||0} max={dims[d]?.max||0}/>)}
         </div>
       </Card>
 
-      {/* Turning point */}
-      {data.turning_point && (
-        <Card className="p-5 border-gold/30">
-          <h3 className="font-bold mb-3 flex items-center gap-2 text-gold">
-            🎯 The Turning Point — Round {data.turning_point.turn}
-          </h3>
-          <p className="text-sm text-muted mb-3 leading-relaxed">{data.turning_point.what_happened}</p>
+      {/* Turning point card */}
+      {tp&&(
+        <Card className="p-5 border-gold/25">
+          <h3 className="font-bold mb-3 flex items-center gap-2 text-gold">🎯 The Turning Point — Turn {tpTurn}</h3>
+          <p className="text-sm text-muted mb-3 leading-relaxed">{tp.what_happened}</p>
           <div className="bg-panel2 border border-ok/20 rounded-xl p-3">
             <div className="text-xs font-semibold text-ok mb-1">Stronger play</div>
-            <p className="text-sm leading-relaxed">{data.turning_point.stronger_play}</p>
+            <p className="text-sm leading-relaxed">{tp.stronger_play}</p>
           </div>
         </Card>
       )}
 
-      {/* Rubric evidence */}
+      {/* Rubric */}
       <Card className="p-5">
         <h3 className="font-bold mb-3 text-sm">Evidence-Anchored Scoring</h3>
         <div className="space-y-2">
-          {(data.rubric_results || []).map((r, i) => {
-            const met = String(r.verdict).includes("2") || (String(r.verdict).toUpperCase() === "MET");
-            const unmet = String(r.verdict).toUpperCase() === "UNMET" || String(r.verdict) === "0";
-            const partial = !met && !unmet;
-            return (
-              <div key={i} className="flex gap-3 bg-panel2 rounded-xl p-3 border border-edge animate-rise" style={{animationDelay: `${i*0.04}s`}}>
-                <div className={cls(
-                  "text-xs font-mono px-2 py-1 rounded-lg h-fit shrink-0 font-bold",
-                  met   ? "bg-ok/15 text-ok" :
-                  unmet ? "bg-danger/15 text-danger" :
-                          "bg-gold/15 text-gold"
-                )}>{r.verdict}</div>
+          {(data.rubric_results||[]).map((r,i)=>{
+            const verdict=String(r.verdict).toUpperCase();
+            const met=verdict==="MET"||verdict==="2";
+            const unmet=verdict==="UNMET"||verdict==="0";
+            return(
+              <div key={i} className="flex gap-3 bg-panel2 rounded-xl p-3 border border-edge arise" style={{animationDelay:`${i*.04}s`}}>
+                <div className={cl("text-xs font-mono px-2 py-1 rounded-lg h-fit shrink-0 font-bold",
+                  met?"bg-ok/15 text-ok":unmet?"bg-danger/15 text-danger":"bg-gold/15 text-gold")}>{r.verdict}</div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <span className="text-xs text-dim">{r.id}</span>
                     <Badge color="muted">{r.dimension}</Badge>
                   </div>
                   <p className="text-sm">{r.comment}</p>
-                  {r.evidence_quote && (
+                  {r.evidence_quote&&(
                     <div className="mt-1.5 text-xs text-muted border-l-2 border-edge2 pl-2 italic">
                       Turn {r.evidence_turn}: "{r.evidence_quote}"
                     </div>
@@ -527,7 +570,7 @@ function Debrief({ data, sc, replay }) {
       </Card>
 
       {/* Root cause */}
-      {data.attribution && (
+      {data.attribution&&(
         <Card className="p-5 border-blade/20">
           <h3 className="font-bold mb-2 text-sm text-blade">Root Cause Analysis</h3>
           <p className="text-sm text-muted leading-relaxed">{data.attribution}</p>
@@ -537,63 +580,44 @@ function Debrief({ data, sc, replay }) {
   );
 }
 
-// ── RED/BLUE view ─────────────────────────────────────────────────────────────
+/* ── RED/BLUE ── */
+function RedBlue(){
+  const [scenarios,setScenarios]=useState([]);
+  const [scId,setScId]=useState("");
+  const [deb,setDeb]=useState(null);
+  const [finding,setFinding]=useState("");
+  const [grade,setGrade]=useState(null);
+  const [busy,setBusy]=useState(false);
 
-function RedBlue() {
-  const [scenarios, setScenarios] = useState([]);
-  const [scId, setScId] = useState("");
-  const [deb, setDeb] = useState(null);
-  const [finding, setFinding] = useState("");
-  const [grade, setGrade] = useState(null);
-  const [busy, setBusy] = useState(false);
+  useEffect(()=>{api("/api/scenarios").then(s=>{setScenarios(s);setScId(s[0]?.id||"");}).catch(console.error);},[]);
 
-  useEffect(() => {
-    api("/api/scenarios").then(s => { setScenarios(s); setScId(s[0]?.id || ""); }).catch(console.error);
-  }, []);
+  const run=async()=>{setBusy(true);setGrade(null);try{setDeb(await api("/api/redteam/debate",{scenario_id:scId,rounds:2}));}catch(e){alert(e.message);}setBusy(false);};
+  const submit=async()=>{setBusy(true);try{setGrade(await api("/api/redteam/grade",{scenario_id:scId,transcript:deb.transcript,finding}));}catch(e){alert(e.message);}setBusy(false);};
 
-  const run = async () => {
-    setBusy(true); setGrade(null);
-    try { setDeb(await api("/api/redteam/debate", { scenario_id: scId, rounds: 2 })); }
-    catch (e) { alert(e.message); } setBusy(false);
-  };
-  const submit = async () => {
-    setBusy(true);
-    try { setGrade(await api("/api/redteam/grade", { scenario_id: scId, transcript: deb.transcript, finding })); }
-    catch (e) { alert(e.message); } setBusy(false);
-  };
-
-  return (
-    <div className="animate-fade space-y-4">
+  return(
+    <div className="afade space-y-4">
       <Card className="p-5">
         <h2 className="font-bold text-lg mb-1">Indirect Learning — Red/Blue Team Debate</h2>
-        <p className="text-sm text-muted mb-4 leading-relaxed">
-          Two AI lawyers debate a legal proposition. Blue team deliberately plants one flaw in their argument.
-          Your task: read the debate and identify the flaw. This trains your ability to spot weak reasoning.
-        </p>
+        <p className="text-sm text-muted mb-4 leading-relaxed">Two AI lawyers debate a legal proposition. Blue team deliberately plants one flaw. Your job: read the debate and identify it. Trains your ability to spot weak legal reasoning under time pressure.</p>
         <div className="flex gap-3 flex-wrap items-center">
-          <select value={scId} onChange={e => setScId(e.target.value)}
+          <select value={scId} onChange={e=>setScId(e.target.value)}
             className="bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white">
-            {scenarios.map(s => <option key={s.id} value={s.id}>{s.clause_name}</option>)}
+            {scenarios.map(s=><option key={s.id} value={s.id}>{s.clause_name}</option>)}
           </select>
-          <Btn onClick={run} disabled={busy}>{busy ? <><Spinner size={14}/> Generating…</> : "Start Debate"}</Btn>
+          <Btn onClick={run} disabled={busy}>{busy?<><Spinner size={14}/> Generating…</>:"Start Debate"}</Btn>
         </div>
       </Card>
-
-      {deb && (
-        <Card className="p-5 animate-rise">
+      {deb&&(
+        <Card className="p-5 arise">
           <div className="text-xs text-muted mb-3 p-2 bg-panel2 rounded-lg border border-edge">
             Proposition: <span className="text-white">{deb.proposition}</span>
           </div>
           <div className="space-y-2 mb-5">
-            {deb.transcript.map((t, i) => (
-              <div key={i} className={cls(
-                "rounded-xl p-3 text-sm border leading-relaxed",
-                t.side === "blue"
-                  ? "bg-blue-500/8 border-blue-500/25 text-blue-100"
-                  : "bg-red-500/8 border-red-500/25 text-red-100"
-              )}>
+            {deb.transcript.map((t,i)=>(
+              <div key={i} className={cl("rounded-xl p-3 text-sm border leading-relaxed",
+                t.side==="blue"?"bg-blue-500/8 border-blue-500/25 text-blue-100":"bg-red-500/8 border-red-500/25 text-red-100")}>
                 <div className="text-[10px] font-bold uppercase tracking-widest mb-1.5 opacity-70">
-                  {t.side === "blue" ? "🔵 Blue Team (Defence)" : "🔴 Red Team (Attack)"} · Round {t.round}
+                  {t.side==="blue"?"🔵 Blue (Defence)":"🔴 Red (Attack)"} · Round {t.round}
                 </div>
                 {t.content}
               </div>
@@ -601,23 +625,20 @@ function RedBlue() {
           </div>
           <div>
             <div className="text-sm font-semibold mb-2">Identify the flaw in Blue's argument:</div>
-            <textarea value={finding} onChange={e => setFinding(e.target.value)}
-              placeholder="Describe the specific logical error, misapplied law, or weak premise you found in Blue's reasoning…"
-              className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2.5 text-sm text-white placeholder-muted h-24 focus:border-blade transition-colors resize-none" />
-            <div className="mt-2">
-              <Btn onClick={submit} disabled={busy || !finding.trim()}>Submit Analysis</Btn>
-            </div>
+            <textarea value={finding} onChange={e=>setFinding(e.target.value)}
+              placeholder="Describe the specific logical error, misapplied statute, or weak premise in Blue's reasoning…"
+              className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2.5 text-sm text-white placeholder-muted h-24 focus:border-blade transition-colors resize-none"/>
+            <div className="mt-2"><Btn onClick={submit} disabled={busy||!finding.trim()}>Submit Analysis</Btn></div>
           </div>
         </Card>
       )}
-
-      {grade && (
-        <Card className={cls("p-5 animate-rise", grade.found_flaw ? "border-ok/30" : "border-danger/30")}>
+      {grade&&(
+        <Card className={cl("p-5 arise",grade.found_flaw?"border-ok/30":"border-danger/30")}>
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-2xl">{grade.found_flaw ? "✅" : "❌"}</span>
+            <span className="text-2xl">{grade.found_flaw?"✅":"❌"}</span>
             <div>
-              <div className="font-bold">{grade.found_flaw ? "Flaw identified!" : "Missed the flaw"}</div>
-              <div className="text-xs text-muted">Accuracy score: {grade.accuracy}/2</div>
+              <div className="font-bold">{grade.found_flaw?"Flaw identified!":"Missed the flaw"}</div>
+              <div className="text-xs text-muted">Accuracy: {grade.accuracy}/2</div>
             </div>
           </div>
           <div className="bg-panel2 rounded-xl p-3 border border-edge mb-3">
@@ -634,53 +655,94 @@ function RedBlue() {
   );
 }
 
-// ── DASHBOARD view ────────────────────────────────────────────────────────────
+/* ── DASHBOARD ── */
+function Dashboard({lawyerId}){
+  const [d,setD]=useState(null);
+  const [note,setNote]=useState("");const [task,setTask]=useState("");const [style,setStyle]=useState("");
+  const [saving,setSaving]=useState(false);
+  const load=()=>api(`/api/dashboard/${lawyerId}`).then(setD).catch(console.error);
+  useEffect(()=>{load();},[]);
 
-function Dashboard({ lawyerId }) {
-  const [d, setD] = useState(null);
-  const [note, setNote] = useState(""); const [task, setTask] = useState(""); const [style, setStyle] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const load = () => api(`/api/dashboard/${lawyerId}`).then(setD).catch(console.error);
-  useEffect(() => { load(); }, []);
-
-  const save = async () => {
-    if (!note.trim() && !task.trim() && !style.trim()) return;
+  const save=async()=>{
+    if(!note.trim()&&!task.trim()&&!style.trim())return;
     setSaving(true);
-    await api("/api/dashboard/note", { lawyer_id: lawyerId, note, task, style_prompt: style });
-    setNote(""); setTask(""); setStyle(""); load(); setSaving(false);
+    await api("/api/dashboard/note",{lawyer_id:lawyerId,note,task,style_prompt:style});
+    setNote("");setTask("");setStyle("");load();setSaving(false);
   };
 
-  if (!d) return <div className="flex justify-center py-20"><Spinner /></div>;
+  // useMemo must be called unconditionally before any early return
+  const streak=useMemo(()=>{
+    if(!d)return 0;
+    const histories=Object.values(d.progress).map(v=>v.history||[]);
+    const maxLen=Math.max(...histories.map(h=>h.length),0);
+    let s=0;
+    for(let i=maxLen-1;i>=0;i--){
+      const roundScores=histories.filter(h=>h[i]!==undefined).map(h=>h[i]);
+      const roundMax=Math.max(...roundScores,1);
+      if(roundScores.length>0&&roundMax>0)s++;else break;
+    }
+    return s;
+  },[d]);
 
-  const totalScore = Object.values(d.progress).reduce((a, v) => a + (v.score || 0), 0);
-  const totalMax   = Object.values(d.progress).reduce((a, v) => a + (v.max || 0), 0);
-  const sessions   = Math.max(...Object.values(d.progress).map(v => (v.history || []).length), 0);
+  if(!d)return<div className="flex justify-center py-20"><Spinner/></div>;
 
-  return (
-    <div className="animate-fade space-y-5">
-      <div className="grid grid-cols-3 gap-4">
+  const totalScore=Object.values(d.progress).reduce((a,v)=>a+(v.score||0),0);
+  const totalMax=Object.values(d.progress).reduce((a,v)=>a+(v.max||0),0);
+  const overallPct=totalMax?Math.round(100*totalScore/totalMax):0;
+  const sessions=Math.max(...Object.values(d.progress).map(v=>(v.history||[]).length),0);
+  const recDiff=d.recommended_difficulty||1;
+  const diffMeta=DIFF_META[recDiff];
+
+  return(
+    <div className="afade space-y-5">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Overall Score", value: totalMax ? `${Math.round(100*totalScore/totalMax)}%` : "—", icon: "🎯" },
-          { label: "Sessions",      value: sessions, icon: "🏋️" },
-          { label: "Coach Notes",   value: d.coach_notes.length, icon: "📝" },
-        ].map(s => (
+          {label:"Overall Score",value:totalMax?`${overallPct}%`:"—",icon:"🎯",sub:`${totalScore}/${totalMax} pts`},
+          {label:"Sessions Completed",value:sessions,icon:"🏋️",sub:"rounds played"},
+          {label:"Current Streak",value:streak,icon:"🔥",sub:"consecutive rounds"},
+          {label:"Recommended Difficulty",value:diffMeta.icon+" "+diffMeta.label,icon:"📈",sub:"based on history"},
+        ].map(s=>(
           <Card key={s.label} className="p-4 text-center">
             <div className="text-2xl mb-1">{s.icon}</div>
-            <div className="text-2xl font-black text-blade">{s.value}</div>
+            <div className="text-xl font-black text-blade">{s.value}</div>
             <div className="text-xs text-muted mt-0.5">{s.label}</div>
+            <div className="text-[10px] text-dim mt-0.5">{s.sub}</div>
           </Card>
         ))}
       </div>
 
       <Card className="p-5">
         <h3 className="font-bold mb-1 text-sm">Skill Progress</h3>
-        <p className="text-xs text-muted mb-4">Grey rings = untrained · Blue/Green = improving</p>
+        <p className="text-xs text-muted mb-4">Grey = untrained · Blue/Amber/Green = improving</p>
         <div className="grid grid-cols-3 md:grid-cols-5 gap-5 justify-items-center">
-          {d.dimensions.map(dim => (
-            <RadialProgress key={dim} dim={dim} size={88}
-              score={d.progress[dim]?.score || 0} max={d.progress[dim]?.max || 0} />
-          ))}
+          {DIMS.map(dim=><RadialProgress key={dim} dim={dim} size={88}
+            score={d.progress[dim]?.score||0} max={d.progress[dim]?.max||0}/>)}
+        </div>
+      </Card>
+
+      {/* Per-dimension history sparklines */}
+      <Card className="p-5">
+        <h3 className="font-bold mb-3 text-sm">Score History by Dimension</h3>
+        <div className="space-y-3">
+          {DIMS.map(dim=>{
+            const hist=d.progress[dim]?.history||[];
+            const maxV=Math.max(...hist,1);
+            return(
+              <div key={dim}>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs text-muted">{DIM_ICONS[dim]} {dim}</span>
+                  <span className="text-xs text-dim">{hist.length} rounds</span>
+                </div>
+                <div className="flex items-end gap-0.5 h-8 bg-panel2 rounded-lg px-2 py-1">
+                  {hist.length===0&&<span className="text-[10px] text-dim self-center">No data yet</span>}
+                  {hist.map((v,i)=>(
+                    <div key={i} style={{height:`${Math.max(4,Math.round(100*v/maxV))}%`,width:`${Math.max(6,80/hist.length)}px`}}
+                      className="rounded-t transition-all bg-blade/60 shrink-0"/>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </Card>
 
@@ -688,29 +750,29 @@ function Dashboard({ lawyerId }) {
         <Card className="p-5">
           <h3 className="font-bold mb-3 text-sm">Add Coaching Note (HITL)</h3>
           <div className="space-y-2">
-            <textarea value={note} onChange={e => setNote(e.target.value)}
+            <textarea value={note} onChange={e=>setNote(e.target.value)}
               placeholder="Feedback / improvement note for the junior lawyer…"
               className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white placeholder-muted h-16 focus:border-blade transition-colors resize-none"/>
-            <input value={task} onChange={e => setTask(e.target.value)}
+            <input value={task} onChange={e=>setTask(e.target.value)}
               placeholder="Skill to focus on (e.g. Pressure Resistance)"
               className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white placeholder-muted focus:border-blade transition-colors"/>
-            <textarea value={style} onChange={e => setStyle(e.target.value)}
-              placeholder="Natural language style/difficulty adjustment for the AI opponent…"
-              className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white placeholder-muted h-14 focus:border-blade transition-colors resize-none"/>
-            <Btn onClick={save} disabled={saving || (!note.trim() && !task.trim() && !style.trim())}>
-              {saving ? "Saving…" : "Save Note"}
+            <textarea value={style} onChange={e=>setStyle(e.target.value)}
+              placeholder="Style / difficulty instruction for the AI opponent…"
+              className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2 text-sm text-white placeholder-muted h-12 focus:border-blade transition-colors resize-none"/>
+            <Btn onClick={save} disabled={saving||(!note.trim()&&!task.trim()&&!style.trim())}>
+              {saving?"Saving…":"Save Note"}
             </Btn>
           </div>
         </Card>
         <Card className="p-5">
           <h3 className="font-bold mb-3 text-sm">Coaching History</h3>
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-            {d.coach_notes.length === 0 && <p className="text-muted text-sm">No notes yet.</p>}
-            {d.coach_notes.map((n, i) => (
-              <div key={i} className="bg-panel2 border border-edge rounded-xl p-3 text-sm space-y-1 animate-rise">
-                {n.note && <div><span className="text-blade">📝</span> {n.note}</div>}
-                {n.task && <div className="text-gold text-xs">🎯 Focus: {n.task}</div>}
-                {n.style_prompt && <div className="text-muted text-xs">⚙️ Style: {n.style_prompt}</div>}
+            {d.coach_notes.length===0&&<p className="text-muted text-sm">No notes yet.</p>}
+            {d.coach_notes.map((n,i)=>(
+              <div key={i} className="bg-panel2 border border-edge rounded-xl p-3 text-sm space-y-1 arise">
+                {n.note&&<div><span className="text-blade">📝</span> {n.note}</div>}
+                {n.task&&<div className="text-gold text-xs">🎯 Focus: {n.task}</div>}
+                {n.style_prompt&&<div className="text-muted text-xs">⚙️ Style: {n.style_prompt}</div>}
                 <div className="text-[10px] text-dim">{n.created_at}</div>
               </div>
             ))}
@@ -721,52 +783,39 @@ function Dashboard({ lawyerId }) {
   );
 }
 
-// ── REDACT view ───────────────────────────────────────────────────────────────
-
-function Redact() {
-  const DEFAULT = `Buyer Co Ltd agrees to pay Seller Solutions LLC $250,000 by 15/03/2026. Contact: john.doe@buyerco.com, +44 20 7946 0991. Account IBAN: GB29NWBK60161331926819.`;
-  const [text, setText] = useState(DEFAULT);
-  const [res, setRes] = useState(null);
-  const [busy, setBusy] = useState(false);
-
-  const run = async () => {
-    setBusy(true);
-    try { setRes(await api("/api/desensitize", { text })); }
-    catch (e) { alert(e.message); } setBusy(false);
-  };
-  const toggle = i => setRes(r => ({ ...r, spans: r.spans.map((s, j) => j === i ? { ...s, approved: !s.approved } : s) }));
-
-  return (
-    <div className="animate-fade space-y-4">
+/* ── REDACT ── */
+function Redact(){
+  const DEF=`BuyerCo Ltd agrees to pay Seller Solutions LLC £250,000 by 15/03/2026. Contact: john.doe@buyerco.com, +44 20 7946 0991. IP-assignment gap identified for software developed by founder James Smith (DOB 12/05/1988). Account IBAN: GB29NWBK60161331926819.`;
+  const [text,setText]=useState(DEF);
+  const [res,setRes]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const run=async()=>{setBusy(true);try{setRes(await api("/api/desensitize",{text}));}catch(e){alert(e.message);}setBusy(false);};
+  const toggle=i=>setRes(r=>({...r,spans:r.spans.map((s,j)=>j===i?{...s,approved:!s.approved}:s)}));
+  return(
+    <div className="afade space-y-4">
       <Card className="p-5">
         <h2 className="font-bold text-lg mb-1">PII Redaction & HITL Review</h2>
-        <p className="text-sm text-muted mb-1 leading-relaxed">
-          Upload client documents for automatic PII redaction (powered by Microsoft Presidio where available, regex fallback otherwise).
-          Senior lawyers review and approve/reject each detected span before the text enters the training corpus.
-        </p>
-        {res && <div className="text-xs text-muted mb-3">Engine: <span className="text-blade font-semibold">{res.engine}</span></div>}
-        <textarea value={text} onChange={e => setText(e.target.value)}
+        <p className="text-sm text-muted mb-1 leading-relaxed">Paste client documents for automatic PII redaction. Engine: Microsoft Presidio (where available) with regex fallback. Senior lawyers review and approve/reject each detected span before text enters the training corpus.</p>
+        {res&&<div className="text-xs text-muted mb-3">Engine used: <span className="text-blade font-semibold capitalize">{res.engine}</span></div>}
+        <textarea value={text} onChange={e=>setText(e.target.value)}
           className="w-full bg-panel2 border border-edge rounded-xl px-3 py-2.5 text-sm text-white h-28 focus:border-blade transition-colors resize-none mb-3"/>
-        <Btn onClick={run} disabled={busy}>{busy ? <><Spinner size={14}/> Redacting…</> : "Auto-Redact"}</Btn>
+        <Btn onClick={run} disabled={busy}>{busy?<><Spinner size={14}/> Redacting…</>:"Auto-Redact"}</Btn>
       </Card>
-
-      {res && (
-        <div className="grid md:grid-cols-2 gap-4 animate-rise">
+      {res&&(
+        <div className="grid md:grid-cols-2 gap-4 arise">
           <Card className="p-5">
             <h3 className="font-bold mb-2 text-sm">Redacted Output</h3>
-            <div className="bg-panel2 border border-edge rounded-xl p-3 text-sm leading-relaxed whitespace-pre-wrap font-mono text-ok">
-              {res.redacted}
-            </div>
+            <div className="bg-panel2 border border-edge rounded-xl p-3 text-sm leading-relaxed whitespace-pre-wrap font-mono text-ok">{res.redacted}</div>
           </Card>
           <Card className="p-5">
             <h3 className="font-bold mb-2 text-sm">Detected Spans — HITL Review ({res.count})</h3>
             <div className="space-y-2 max-h-72 overflow-y-auto">
-              {res.spans.map((s, i) => (
+              {res.spans.map((s,i)=>(
                 <div key={i} className="flex items-center justify-between gap-2 bg-panel2 border border-edge rounded-xl p-2.5">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 mb-0.5">
                       <Badge color="gold">{s.label}</Badge>
-                      <span className="text-xs text-muted">score: {s.score}</span>
+                      <span className="text-xs text-muted">conf: {s.score}</span>
                     </div>
                     <div className="text-xs">
                       <span className="line-through text-danger/70">{s.original}</span>
@@ -774,17 +823,15 @@ function Redact() {
                       <span className="text-ok">{s.placeholder}</span>
                     </div>
                   </div>
-                  <button onClick={() => toggle(i)}
-                    className={cls("text-xs px-2.5 py-1 rounded-lg font-semibold transition-colors shrink-0",
-                      s.approved ? "bg-ok/15 text-ok hover:bg-ok/25" : "bg-danger/15 text-danger hover:bg-danger/25")}>
-                    {s.approved ? "✓ Approved" : "✗ Rejected"}
+                  <button onClick={()=>toggle(i)}
+                    className={cl("text-xs px-2.5 py-1 rounded-lg font-semibold transition-colors shrink-0",
+                      s.approved?"bg-ok/15 text-ok hover:bg-ok/25":"bg-danger/15 text-danger hover:bg-danger/25")}>
+                    {s.approved?"✓ OK":"✗ Reject"}
                   </button>
                 </div>
               ))}
             </div>
-            <div className="mt-3 text-xs text-muted">
-              {res.spans.filter(s => s.approved).length}/{res.count} spans approved · Ready to add to corpus after full review.
-            </div>
+            <div className="mt-3 text-xs text-muted">{res.spans.filter(s=>s.approved).length}/{res.count} spans approved</div>
           </Card>
         </div>
       )}
@@ -792,95 +839,98 @@ function Redact() {
   );
 }
 
-// ── SIDEBAR ───────────────────────────────────────────────────────────────────
-
-const NAV = [
-  { id: "dojo",      icon: "⚔️",  label: "Dojo"         },
-  { id: "debrief",   icon: "📊",  label: "Debrief"      },
-  { id: "redblue",   icon: "🔴",  label: "Team Debate"  },
-  { id: "dashboard", icon: "📈",  label: "Dashboard"    },
-  { id: "redact",    icon: "🔒",  label: "Redact"       },
+/* ── SIDEBAR ── */
+const NAV=[
+  {id:"dojo",   icon:"⚔️", label:"Dojo"},
+  {id:"debrief",icon:"📊", label:"Debrief"},
+  {id:"redblue",icon:"🔴", label:"Team Debate"},
+  {id:"dash",   icon:"📈", label:"Dashboard"},
+  {id:"redact", icon:"🔒", label:"Redact"},
 ];
 
-function Sidebar({ tab, setTab }) {
-  return (
-    <aside className="fixed top-0 left-0 h-full w-16 md:w-56 bg-panel border-r border-edge z-50 flex flex-col">
-      {/* Logo */}
+function Sidebar({tab,setTab}){
+  return(
+    <aside className="fixed top-0 left-0 h-full w-14 md:w-56 bg-panel border-r border-edge z-50 flex flex-col">
       <div className="flex items-center gap-2 px-3 py-5 border-b border-edge">
         <span className="text-2xl shrink-0">⚔️</span>
         <div className="hidden md:block">
-          <div className="font-black text-sm tracking-wide">WHETSTONE</div>
+          <div className="font-black text-sm tracking-wide text-white">WHETSTONE</div>
           <div className="text-[10px] text-muted">Legal Training Dojo</div>
         </div>
       </div>
-
-      {/* Nav items */}
       <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
-        {NAV.map(n => (
-          <button key={n.id} onClick={() => setTab(n.id)}
-            className={cls(
-              "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
-              tab === n.id
-                ? "bg-blade/10 text-blade border border-blade/20"
-                : "text-muted hover:text-white hover:bg-panel2"
-            )}>
-            <span className="text-base shrink-0">{n.icon}</span>
+        {NAV.map(n=>(
+          <button key={n.id} onClick={()=>setTab(n.id)}
+            className={cl("w-full flex items-center gap-3 px-2 md:px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+              tab===n.id?"bg-blade/10 text-blade border border-blade/20":"text-muted hover:text-white hover:bg-panel2")}>
+            <span className="text-base shrink-0 w-6 text-center">{n.icon}</span>
             <span className="hidden md:block">{n.label}</span>
           </button>
         ))}
       </nav>
-
-      {/* Footer */}
       <div className="p-3 border-t border-edge">
-        <div className="flex items-center gap-2 px-2">
+        <div className="flex items-center gap-2 px-1">
           <div className="w-7 h-7 rounded-full bg-blade/20 border border-blade/30 flex items-center justify-center text-xs font-bold text-blade shrink-0">J</div>
           <div className="hidden md:block overflow-hidden">
             <div className="text-xs font-medium truncate">Junior Lawyer</div>
             <div className="text-[10px] text-muted">junior_demo</div>
           </div>
         </div>
-        <div className="hidden md:block mt-3 px-2">
-          <Badge color="blade">Hack the Law 2026</Badge>
+        <div className="hidden md:block mt-3 px-1">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-blade/10 text-blade border-blade/30">Hack the Law 2026</span>
         </div>
       </div>
     </aside>
   );
 }
 
-// ── APP ───────────────────────────────────────────────────────────────────────
+/* ── BONUSES LEGEND ── */
+function BonusBar(){
+  const items=[
+    {icon:"🖥️",label:"UI",done:true},{icon:"🎭",label:"Personas",done:true},{icon:"📈",label:"Adaptive Difficulty",done:true},
+    {icon:"📊",label:"Progress Tracking",done:true},{icon:"⏪",label:"Replay Turning Point",done:true},{icon:"🎙️",label:"Voice Mode",done:true},
+  ];
+  return(
+    <div className="flex items-center gap-2 flex-wrap text-[10px]">
+      {items.map(b=>(
+        <span key={b.label} className={cl("flex items-center gap-1 px-2 py-0.5 rounded-full border font-medium",
+          b.done?"bg-ok/10 text-ok border-ok/20":"bg-edge text-dim border-edge")}>
+          {b.icon} {b.label} {b.done&&"✓"}
+        </span>
+      ))}
+    </div>
+  );
+}
 
-function App() {
-  const [tab, setTab] = useState("dojo");
-  const [debrief, setDebrief] = useState(null);
-  const [debriefSc, setDebriefSc] = useState(null);
-  const lawyerId = "junior_demo";
-
-  const goDebrief = (data, sc) => { setDebrief(data); setDebriefSc(sc); setTab("debrief"); };
-
-  return (
+/* ── APP ── */
+function App(){
+  const [tab,setTab]=useState("dojo");
+  const [debrief,setDebrief]=useState(null);
+  const [debriefSc,setDebriefSc]=useState(null);
+  const [debriefMsgs,setDebriefMsgs]=useState([]);
+  const lawyerId="junior_demo";
+  const goDebrief=(data,sc,msgs)=>{setDebrief(data);setDebriefSc(sc);setDebriefMsgs(msgs||[]);setTab("debrief");};
+  const navItem=NAV.find(n=>n.id===tab);
+  return(
     <div className="flex h-full">
       <Sidebar tab={tab} setTab={setTab}/>
-      <main className="flex-1 ml-16 md:ml-56 h-full overflow-y-auto">
+      <main className="flex-1 ml-14 md:ml-56 h-full overflow-y-auto">
         <div className="max-w-5xl mx-auto px-4 md:px-8 py-6">
-          {/* Page header */}
-          <div className="mb-6 pb-4 border-b border-edge">
-            <div className="flex items-center gap-2">
-              <span className="text-lg">{NAV.find(n => n.id === tab)?.icon}</span>
-              <h1 className="text-xl font-bold">{NAV.find(n => n.id === tab)?.label}</h1>
+          <div className="mb-5 pb-4 border-b border-edge">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-lg">{navItem?.icon}</span>
+              <h1 className="text-xl font-bold">{navItem?.label}</h1>
             </div>
+            <BonusBar/>
           </div>
-
-          {tab === "dojo"      && <Dojo lawyerId={lawyerId} goDebrief={goDebrief}/>}
-          {tab === "debrief"   && <Debrief data={debrief} sc={debriefSc} replay={() => setTab("dojo")}/>}
-          {tab === "redblue"   && <RedBlue/>}
-          {tab === "dashboard" && <Dashboard lawyerId={lawyerId}/>}
-          {tab === "redact"    && <Redact/>}
+          {tab==="dojo"    &&<Dojo lawyerId={lawyerId} goDebrief={goDebrief}/>}
+          {tab==="debrief" &&<Debrief data={debrief} sc={debriefSc} rawMsgs={debriefMsgs} replay={()=>setTab("dojo")}/>}
+          {tab==="redblue" &&<RedBlue/>}
+          {tab==="dash"    &&<Dashboard lawyerId={lawyerId}/>}
+          {tab==="redact"  &&<Redact/>}
         </div>
-
-        {/* Bottom bar */}
         <div className="border-t border-edge px-8 py-3 text-center text-xs text-dim">
-          Adversary engine: hidden reservation value · concession gate · per-turn referee ·
-          Scoring: analytic rubric + evidence anchoring · Claude Sonnet 4.6 + NVIDIA Nemotron
+          3 MUSTs ✓ · 6/6 Bonuses ✓ · Adversary: hidden reservation value · concession gate · per-turn referee · Scoring: analytic rubric + evidence anchoring · Claude Sonnet 4.6 + NVIDIA Nemotron
         </div>
       </main>
     </div>
@@ -890,30 +940,65 @@ function App() {
 ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 </script>
 <script>
-var _bar = document.getElementById('load-bar');
-_bar && (_bar.style.width = '60%');
-window.addEventListener('DOMContentLoaded', function () {
-  _bar && (_bar.style.width = '90%');
-  setTimeout(function () {
-    try {
-      var code = document.getElementById('appsrc').textContent;
-      var out  = Babel.transform(code, { presets: [['react', { runtime: 'classic' }]] }).code;
-      (0, eval)(out);
-      _bar && (_bar.style.width = '100%');
-      setTimeout(function () {
-        var ls = document.getElementById('loading-screen');
-        ls && ls.classList.add('hidden');
-        setTimeout(function(){ ls && (ls.style.display='none'); }, 450);
-      }, 200);
-    } catch (e) {
-      document.getElementById('root').innerHTML =
-        '<pre style="color:#ef4444;padding:24px;white-space:pre-wrap;font-family:monospace">Boot error: ' +
-        (e && e.message || String(e)) + '\n\n' + (e && e.stack || '') + '</pre>';
-      document.getElementById('loading-screen').style.display = 'none';
-      console.error(e);
+(function(){
+  var _started=false;
+  function startApp(){
+    if(_started)return;
+    _started=true;
+    // fade out video overlay
+    var vi=document.getElementById("vi");
+    if(vi){vi.classList.add("out");setTimeout(function(){vi.style.display="none";},520);}
+    // show loading screen
+    var ls=document.getElementById("ls");
+    if(ls){ls.style.display="flex";}
+    var lb=document.getElementById("lb");
+    lb&&(lb.style.width="60%");
+    setTimeout(function(){
+      lb&&(lb.style.width="90%");
+      setTimeout(function(){
+        try{
+          var code=document.getElementById("src").textContent;
+          var out=Babel.transform(code,{presets:[["react",{runtime:"classic"}]]}).code;
+          (0,eval)(out);
+          lb&&(lb.style.width="100%");
+          setTimeout(function(){
+            ls&&ls.classList.add("out");
+            setTimeout(function(){ls&&(ls.style.display="none");},450);
+          },200);
+        }catch(e){
+          document.getElementById("root").innerHTML=
+            '<pre style="color:#ef4444;padding:24px;white-space:pre-wrap;font-family:monospace">Boot error: '+(e&&e.message||e)+'\n\n'+(e&&e.stack||'')+'</pre>';
+          if(ls)ls.style.display="none";
+          console.error(e);
+        }
+      },100);
+    },80);
+  }
+
+  window.addEventListener("DOMContentLoaded",function(){
+    var vv=document.getElementById("vv");
+    var skip=document.getElementById("vi-skip");
+    var playBtn=document.getElementById("vi-play");
+    if(vv){
+      vv.addEventListener("ended",startApp);
+      vv.addEventListener("error",startApp);
+      var playPromise=vv.play();
+      if(playPromise&&typeof playPromise.catch==="function"){
+        playPromise.catch(function(){
+          // autoplay blocked — show click-to-play button
+          if(playBtn) playBtn.style.display="block";
+          if(playBtn) playBtn.addEventListener("click",function(){
+            playBtn.style.display="none";
+            vv.play();
+          });
+        });
+      }
+    } else {
+      startApp();
     }
-  }, 100);
-});
+    if(skip){skip.addEventListener("click",startApp);}
+  });
+})();
 </script>
 </body>
 </html>

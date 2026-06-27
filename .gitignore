@@ -4,6 +4,10 @@
 *.md
 *.txt
 *.pdf
+# exceptions — code files that happen to use .txt extension
+!backend/requirements.txt
+# README is the only tracked .md (shown on GitHub project page)
+!README.md
 
 # secrets
 .env

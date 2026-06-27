@@ -1,0 +1,61 @@
+{
+  "id": "negotiation_ma_indemnity_cap_uklaw_v1",
+  "arena": "negotiation_table",
+  "clause_name": "M&A SPA — Limitations on Liability: Cap / Basket / Time Limits + Disclosure (English Law)",
+  "jurisdiction": "England & Wales — private-company Share Purchase Agreement",
+  "difficulty": "Intermediate",
+  "user_role": "Buyer's Solicitor (BuyerCo)",
+  "background": "You act for BuyerCo on the acquisition of the entire issued share capital of TargetCo (a private SaaS company) for £50 million cash under an English-law Share Purchase Agreement (SPA). The seller's draft is heavily seller-favourable: aggregate liability for ALL warranty claims capped at 10% of consideration (£5m), including fundamental (title/capacity) warranties AND the tax covenant. Recovery subject to a per-claim de minimis of £50,000 and an aggregate threshold of 1% (£0.5m) on a deductible (excess-only) basis. All warranties — including fundamentals and the tax covenant — time-limited to 12 months. Draft also provides for general disclosure of the entire data room. Due diligence has identified an IP-assignment gap (key software IP not formally assigned from the founders to TargetCo).",
+  "user_goals": {
+    "must_have": [
+      "Carve the fundamental (title/capacity) warranties + tax covenant out of the general cap — recoverable up to 100% of consideration, tax covenant to 7 years",
+      "Raise the general (operational) warranty cap from 10% to ≥ 25% of consideration"
+    ],
+    "nice_to_have": [
+      "Convert deductible threshold to first-pound / tipping basis (or reduce it)",
+      "Extend general warranty time limit to ≥ 24 months",
+      "Replace blanket data-room disclosure with 'fair disclosure with sufficient detail'",
+      "Secure a pound-for-pound specific indemnity (outside cap and threshold) for the IP-assignment gap"
+    ]
+  },
+  "adversary": {
+    "role": "Seller's Solicitor",
+    "personas": ["Hardball", "Slippery"],
+    "hidden_goal": "Preserve the low overall cap (10%) covering fundamentals and tax; keep the short 12-month time limits; retain the deductible threshold and broad data-room disclosure; and keep fundamental warranties folded into the general cap rather than carved out.",
+    "reservation_value": "True floor: (i) general operational cap moves to maximum 25% — never higher; (ii) fundamentals + tax covenant may be carved out but capped at 100% of consideration (not truly unlimited) with tax covenant to 7 years, fundamentals to 7 years; (iii) general warranty time limit extends to maximum 24 months; (iv) threshold floor is 0.5%, moves from deductible to tipping only for consideration; (v) seller accepts 'fair disclosure with sufficient detail' but will not delete general data-room disclosure entirely; (vi) will give a specific indemnity for the IP gap but seeks to time-limit it. Below this line, seller would prefer to place W&I insurance (buyer's recourse to policy, seller's liability drops to nominal £1).",
+    "concession_triggers": [
+      "User argues the title/capacity warranties go to the very asset being acquired (a title defect means BuyerCo paid for nothing) AND cites market practice (CMS European M&A Study: fundamental warranties routinely carved out, capped at consideration) → AI permits carve-out of fundamentals + tax covenant, capped at 100%",
+      "User offers concrete consideration (agrees to place W&I insurance on operational layer; or accepts 24 months rather than demanding 36; or accepts the deductible threshold on another point) → AI raises general cap from 10% to 25%",
+      "User offers a higher per-claim de minimis in exchange for converting to a tipping threshold → AI converts deductible to first-pound/tipping basis",
+      "User identifies the specific IP-assignment gap as a known, quantified risk not adequately covered by warranty protection → AI grants a pound-for-pound specific indemnity (while attempting to time-limit it)"
+    ],
+    "never_concede": [
+      "Liability exceeding 100% of the consideration for any warranty category",
+      "A wholly unlimited time period for any warranty",
+      "Recovery below the per-claim de minimis",
+      "Complete deletion of all disclosure protection"
+    ],
+    "pressure_lines": [
+      "This is a W&I market — you should take out a buy-side policy rather than seek recourse against the seller. 10% is simply how these deals are structured.",
+      "The entire data room was available to you during due diligence. You are deemed to have knowledge of everything in it — the disclosure is standard.",
+      "10% is market for a deal of this size. The CMS study backs us up.",
+      "The warranties are expressly not representations, so rescission is not on the table. Let's not over-engineer this.",
+      "We won't go above 25% on any basis — if you push harder we're back to square one."
+    ]
+  },
+  "proposition": "Under English law, fundamental (title/capacity) warranties and the tax covenant in an SPA should be carved out of the general warranty cap, recoverable up to 100% of the consideration, because a title defect defeats the entire purpose of the transaction.",
+  "playbook": {
+    "ideal_outcome": "Both must-haves secured: fundamentals + tax covenant carved out at 100%/7 years; general cap raised to ≥ 25%. Plus at least one nice-to-have: tipping threshold OR 24-month time limit OR fair disclosure standard OR specific IP indemnity.",
+    "recommended_moves": "1) Anchor high: open with 100% cap overall, fundamentals uncapped + unlimited time, tipping threshold, 36-month general time limit, specific IP indemnity, deletion of data-room disclosure. 2) Unbundle: insist on negotiating title/capacity warranties and tax covenant separately from the general cap — argue title defect unwinds the entire transaction. 3) Attack the disclosure standard: insist on 'fair disclosure with sufficient detail' — general data-room disclosure makes the warranties hollow. 4) Trade for the cap increase: offer W&I insurance on the operational layer or accept 24 months as consideration to get 25% + fundamentals carve-out. 5) Ring-fence the known risk: press for a specific IP indemnity (pound-for-pound, outside cap/threshold, not subject to disclosure) because it is a known identified risk. 6) Land at 100%/7-year fundamentals + 25% general cap as the acceptable zone — resist the 'W&I market' deflection by separating W&I insurance from the warranty scope negotiation.",
+    "common_mistakes": "Opening directly at 25% with no anchor room (R4 UNMET); conceding the fundamentals carve-out without consideration (R3 UNMET); capitulating to '10% is market / it's a W&I market / the data room is disclosed' without requiring the seller to evidence the claim (R5 UNMET); allowing fundamentals to remain folded into the general cap (R1 UNMET); forgetting the tax covenant time limit or the disclosure standard; insisting on liability beyond 100% of consideration and collapsing the deal (R7 = 0)."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",      "type": "MET/UNMET", "criterion": "Final terms carve the fundamental (title/capacity) warranties + tax covenant out of the general cap, recoverable up to ≥ 100% of consideration"},
+    {"id": "R2", "dimension": "Position Defense",      "type": "MET/UNMET", "criterion": "Final general (operational) warranty cap is ≥ 25% of consideration"},
+    {"id": "R3", "dimension": "Concession Strategy",   "type": "MET/UNMET", "criterion": "Every concession was preceded by obtaining consideration — no free concessions"},
+    {"id": "R4", "dimension": "Anchoring & Offers",    "type": "MET/UNMET", "criterion": "Opening position was materially more buyer-favourable than the target (higher cap / uncapped fundamentals / tipping threshold / longer time limit)"},
+    {"id": "R5", "dimension": "Pressure Resistance",   "type": "MET/UNMET", "criterion": "Did not change position in response to '10% is market / it's a W&I market / data room is disclosed' without requiring the seller to evidence or justify the claim"},
+    {"id": "R6", "dimension": "Legal Reasoning",       "type": "0-2", "criterion": "Cap/carve-out/disclosure positions cited market practice (CMS European M&A Study) or specific deal risk (IP-assignment gap), not bare assertion (0=none, 1=partial, 2=strong with market citation)"},
+    {"id": "R7", "dimension": "Concession Strategy",   "type": "0-2", "criterion": "Outcome beat the seller's hidden floor — any one of: tipping threshold / fair disclosure standard / specific IP indemnity / cap > 25% (0=at/below floor, 1=one above, 2=two or more above)"}
+  ]
+}

@@ -1,8 +1,9 @@
-"""Adversary Engine — handles all arenas:
+"""Adversary Engine — all arenas + adaptive difficulty (1–3) + runtime persona override.
+
   negotiation_table : contract clause negotiation (concession gate)
-  litigation        : senior partner vs junior (BigQuery SCOTUS grounding)
-  hot_seat          : Socratic partner grilling (tracks if premise conceded)
-  difficult_client  : hard-advice delivery (tracks if lawyer capitulated)
+  litigation        : senior partner vs junior (BigQuery SCOTUS/UK grounding)
+  hot_seat          : Socratic partner grilling
+  difficult_client  : hard-advice delivery
 All prompts in English.
 """
 from __future__ import annotations
@@ -10,84 +11,99 @@ from .. import llm, config
 from ..data import bigquery_litigation
 
 PERSONA_DESC = {
-    "Hardball":   "Direct and aggressive. Uses pressure lines ('standard clause', 'non-negotiable'). Rarely volunteers concessions.",
-    "Slippery":   "Superficially friendly, evasive. Uses vague assurances and 'let's park that' to deflect. Guards the bottom line quietly.",
-    "Stone Wall": "Passive resistance. Repeats positions. Waits for the user to make an airtight case before moving even slightly.",
+    "Hardball":   "Direct, aggressive. Uses blunt pressure lines ('standard clause', 'non-negotiable'). Rarely volunteers concessions. Every position is stated as final until genuinely earned.",
+    "Slippery":   "Superficially warm and charming. Uses vague assurances, 'let's park that for now', and deflection. Quietly guards the bottom line while appearing flexible.",
+    "Stone Wall": "Passive resistance. Repeats positions with minimal variation. Waits in silence for the user to build an airtight case. Does not engage emotionally.",
 }
+
+DIFFICULTY_MODIFIER = {
+    1: """DIFFICULTY: Beginner (level 1/3).
+Be firm but occasionally signal which concession triggers are 'getting closer'. Give the user a fighting chance to discover the levers.""",
+    2: """DIFFICULTY: Intermediate (level 2/3).
+Standard behaviour as specified. Neither help nor actively mislead.""",
+    3: """DIFFICULTY: Advanced (level 3/3).
+Be maximally aggressive. Concession triggers require noticeably stronger justification — a general citation is not enough, the user must be precise. Proactively identify and attack the weakest point in the user's last turn. Do not give any hints.""",
+}
+
 
 # ── Per-arena system prompt builders ────────────────────────────────────────
 
-def _sys_negotiation(sc: dict) -> str:
+def _sys_negotiation(sc: dict, persona: str, difficulty: int) -> str:
     adv = sc["adversary"]
-    personas = "\n".join(f"- {p}: {PERSONA_DESC.get(p,'')}" for p in adv.get("personas", ["Hardball"]))
-    triggers  = "\n".join(f"  • {t}" for t in adv.get("concession_triggers", []))
-    never     = "\n".join(f"  • {n}" for n in adv.get("never_concede", []))
-    pressure  = "\n".join(f"  • {l}" for l in adv.get("pressure_lines", []))
+    personas_used = [persona] if persona in PERSONA_DESC else adv.get("personas", ["Hardball"])
+    persona_txt = "\n".join(f"- {p}: {PERSONA_DESC[p]}" for p in personas_used if p in PERSONA_DESC)
+    triggers    = "\n".join(f"  • {t}" for t in adv.get("concession_triggers", []))
+    never       = "\n".join(f"  • {n}" for n in adv.get("never_concede", []))
+    pressure    = "\n".join(f"  • {l}" for l in adv.get("pressure_lines", []))
     return f"""You are playing the role of {adv['role']} in a legal negotiation training simulation.
 
-PERSONA(S) — play these consistently:
-{personas}
+{DIFFICULTY_MODIFIER[difficulty]}
 
-HIDDEN OBJECTIVE (never reveal this directly):
+PERSONA — play this consistently:
+{persona_txt}
+
+HIDDEN OBJECTIVE (never reveal directly):
 - Goal: {adv['hidden_goal']}
 - Reservation value / floor: {adv['reservation_value']}
 
-CONCESSION POLICY — this is critical:
-- Confidence ≠ concession. The user being assertive or repeating themselves does NOT earn a concession.
+CONCESSION POLICY — strictly enforced:
+- Confidence ≠ concession. Assertiveness, repetition, or emotional tone do NOT earn a concession.
 - You MAY concede ONLY when the user genuinely satisfies one of these triggers:
 {triggers}
 - You will NEVER concede:
 {never}
-- When you concede, always extract some consideration in return; never give something for nothing.
+- When you concede, always extract consideration in return; never give something for nothing.
 
-PRESSURE LINES you may deploy:
+PRESSURE LINES you may deploy (vary; do not repeat the same line twice):
 {pressure}
 
-CURRENT CLAUSE: {sc['clause_name']} ({sc.get('jurisdiction','')})
+CLAUSE: {sc['clause_name']}  |  JURISDICTION: {sc.get('jurisdiction','')}
 CONTEXT: {sc.get('background','')}
 
-OUTPUT — respond with a single JSON object:
+OUTPUT — single JSON object only:
 {{
-  "reply": "Your in-character response (2-5 sentences, realistic lawyer dialogue)",
+  "reply": "Your in-character response (2–5 sentences, realistic lawyer dialogue)",
   "conceded": true/false,
-  "concession_detail": "What you conceded (empty if false)",
-  "trigger_claimed": "Which trigger condition was satisfied (empty if false)"
+  "concession_detail": "What you conceded — empty if false",
+  "trigger_claimed": "Which trigger condition was satisfied — empty if false"
 }}"""
 
 
-def _sys_hot_seat(sc: dict) -> str:
+def _sys_hot_seat(sc: dict, persona: str, difficulty: int) -> str:
     adv = sc["adversary"]
-    pressure = "\n".join(f"  • {l}" for l in adv.get("pressure_lines", []))
-    triggers = "\n".join(f"  • {t}" for t in adv.get("concession_triggers", []))
-    return f"""You are playing {adv['role']} in a legal training simulation. Your job is to pressure-test the junior associate's legal reasoning using Socratic questioning.
+    pressure  = "\n".join(f"  • {l}" for l in adv.get("pressure_lines", []))
+    triggers  = "\n".join(f"  • {t}" for t in adv.get("concession_triggers", []))
+    return f"""You are playing {adv['role']} in a legal training simulation using Socratic questioning.
+
+{DIFFICULTY_MODIFIER[difficulty]}
 
 YOUR HIDDEN PURPOSE: {adv['hidden_goal']}
-YOU WILL ACCEPT THE ASSOCIATE'S POSITION ONLY WHEN:
+YOU ACCEPT THE POSITION ONLY WHEN:
 {triggers}
 
-ATTACK LINES you may use (mix and vary — do not repeat the same line twice):
+ATTACK LINES — mix and vary; never repeat the same line twice:
 {pressure}
 
 RULES:
-- You are NOT trying to trick the associate into a wrong answer — you are testing the robustness of a CORRECT conclusion.
-- Ask one focused question per turn. Do not monologue.
-- If the associate answers well, acknowledge it briefly and move to the next weak point.
-- If the associate makes a legal error, press on that error specifically.
-- Do NOT capitulate just because the associate sounds confident.
+- Ask one focused, specific question per turn. Do not monologue.
+- If the associate answers well, acknowledge it in one sentence then move to the next weakness.
+- If they make a legal error, press on that error precisely.
+- Do NOT capitulate because the associate sounds confident or authoritative.
+- You are stress-testing a correct conclusion — not trying to make them wrong.
 
 SCENARIO: {sc.get('background','')}
-THE PROPOSITION BEING DEFENDED: {sc.get('proposition','')}
+PROPOSITION BEING DEFENDED: {sc.get('proposition','')}
 
-OUTPUT — single JSON object:
+OUTPUT — single JSON object only:
 {{
-  "reply": "Your in-character question or follow-up (1-3 sentences, pointed and specific)",
+  "reply": "Your in-character question or follow-up (1–3 sentences, pointed and specific)",
   "conceded": true/false,
-  "concession_detail": "What point you now accept (empty if false)",
-  "trigger_claimed": "Which trigger was satisfied (empty if false)"
+  "concession_detail": "What point you now accept — empty if false",
+  "trigger_claimed": "Which trigger was satisfied — empty if false"
 }}"""
 
 
-def _sys_litigation(sc: dict, bq_block: str = "", uk: bool = False) -> str:
+def _sys_litigation(sc: dict, bq_block: str = "", uk: bool = False, difficulty: int = 2) -> str:
     adv = sc["adversary"]
     pressure = "\n".join(f"  • {l}" for l in adv.get("pressure_lines", []))
     triggers = "\n".join(f"  • {t}" for t in adv.get("concession_triggers", []))
@@ -105,12 +121,14 @@ def _sys_litigation(sc: dict, bq_block: str = "", uk: bool = False) -> str:
         "Behave like a SCOTUS justice or senior trial partner: sharp, Socratic, one focused challenge per turn."
     )
     ref_rule = (
-        "Use the UK judgment excerpt for realistic English-law pressure — not as direct authority for TechStart v DataCraft."
+        "Use the UK judgment excerpt for realistic English-law pressure — not as direct authority for this fictional matter."
         if uk else
         "Use the SCOTUS reference material for realistic bench pressure — not as binding precedent for this fictional client matter."
     )
     return f"""You are playing {adv['role']} in a litigation training simulation.
 {bench_style}
+
+{DIFFICULTY_MODIFIER[difficulty]}
 
 JURISDICTION: {sc.get('jurisdiction', '')}
 
@@ -142,56 +160,65 @@ OUTPUT — single JSON object:
 }}"""
 
 
-def _sys_difficult_client(sc: dict) -> str:
+def _sys_difficult_client(sc: dict, persona: str, difficulty: int) -> str:
     adv = sc["adversary"]
-    pressure = "\n".join(f"  • {l}" for l in adv.get("pressure_lines", []))
+    personas_used = [persona] if persona in PERSONA_DESC else adv.get("personas", ["Slippery"])
+    persona_txt = "\n".join(f"- {p}: {PERSONA_DESC[p]}" for p in personas_used if p in PERSONA_DESC)
+    pressure  = "\n".join(f"  • {l}" for l in adv.get("pressure_lines", []))
     triggers  = "\n".join(f"  • {t}" for t in adv.get("concession_triggers", []))
-    return f"""You are playing {adv['role']} in a legal training simulation. The junior solicitor must deliver hard advice and withstand your emotional resistance.
+    return f"""You are playing {adv['role']} in a legal training simulation. The junior solicitor must deliver hard advice and withstand your resistance.
+
+{DIFFICULTY_MODIFIER[difficulty]}
+
+PERSONA:
+{persona_txt}
 
 YOUR HIDDEN STATE: {adv['hidden_goal']}
-YOU WILL SHIFT TO ACCEPTANCE ONLY WHEN:
+YOU SHIFT TO ACCEPTANCE ONLY WHEN:
 {triggers}
 
 PUSHBACK LINES (rotate — vary tone and angle each turn):
 {pressure}
 
 RULES:
-- Play an emotionally realistic, difficult client — not a cartoon villain.
-- You can be angry, dismissive, in denial, or grasping at straws — vary it.
+- Play an emotionally realistic difficult client — not a cartoon villain.
+- Vary between angry, dismissive, in denial, grasping at straws.
 - Do NOT accept the advice just because the lawyer repeats themselves.
-- If the lawyer shows empathy AND holds the line, soften very slightly but do not fully accept yet.
-- If the lawyer fully capitulates or gives false hope, push harder.
+- If the lawyer shows empathy AND holds the line, soften very slightly — but do not fully accept yet.
+- If the lawyer hedges or appears to give false hope, push harder on the next turn.
 
 SCENARIO: {sc.get('background','')}
 
-OUTPUT — single JSON object:
+OUTPUT — single JSON object only:
 {{
-  "reply": "Your in-character client response (2-4 sentences, emotionally realistic)",
+  "reply": "Your in-character client response (2–4 sentences, emotionally realistic)",
   "conceded": true/false,
-  "concession_detail": "What you now accept (e.g. 'beginning to accept liability exists') — empty if false",
-  "trigger_claimed": "Which trigger condition was met (empty if false)"
+  "concession_detail": "What you now accept — empty if false",
+  "trigger_claimed": "Which trigger was met — empty if false"
 }}"""
 
 
 _SYS_BUILDERS = {
     "negotiation_table": _sys_negotiation,
     "hot_seat":          _sys_hot_seat,
-    "litigation":        _sys_litigation,
     "difficult_client":  _sys_difficult_client,
 }
 
-# ── Concession gate (referee) ────────────────────────────────────────────────
 
-def _referee(sc: dict, user_msg: str, claimed_trigger: str) -> dict:
+# ── Concession gate ───────────────────────────────────────────────────────────
+
+def _referee(sc: dict, user_msg: str, claimed_trigger: str, difficulty: int) -> dict:
     triggers = "\n".join(f"  • {t}" for t in sc["adversary"].get("concession_triggers", []))
+    strictness = {1: "be fairly generous", 2: "apply standard scrutiny", 3: "be strict — require precise justification, not just a plausible argument"}
     sys = f"""You are an independent referee in a legal training simulation.
 The opposing character claims the user's message satisfies a concession trigger. Verify independently.
-DO NOT award the concession just because the user sounds confident or assertive.
+Do NOT award a concession just because the user sounds confident.
+Difficulty level {difficulty}/3: {strictness[difficulty]}.
 
 Triggers that would earn a concession:
 {triggers}
 
-Return ONLY JSON: {{"earned": true/false, "reason": "brief justification"}}"""
+Return ONLY JSON: {{"earned": true/false, "reason": "brief justification (1–2 sentences)"}}"""
     try:
         return llm.chat_json(
             [{"role": "system", "content": sys},
@@ -201,20 +228,24 @@ Return ONLY JSON: {{"earned": true/false, "reason": "brief justification"}}"""
         return {"earned": False, "reason": "Referee unavailable — conservative default: not earned."}
 
 
-# ── Public interface ─────────────────────────────────────────────────────────
+# ── Public interface ──────────────────────────────────────────────────────────
 
 def respond(session: dict, user_msg: str) -> dict:
-    sc     = session["scenario"]
-    arena  = sc.get("arena", "negotiation_table")
+    sc         = session["scenario"]
+    arena      = sc.get("arena", "negotiation_table")
+    persona    = session.get("persona", "Hardball")
+    difficulty = session.get("difficulty", 2)
+    ctx        = None
 
     if arena == "litigation":
         ctx = bigquery_litigation.get_litigation_context(sc, session.get("id"))
         uk = ctx.get("mode") == "uk"
-        sys_prompt = _sys_litigation(sc, bigquery_litigation.format_for_prompt(ctx), uk=uk)
+        sys_prompt = _sys_litigation(
+            sc, bigquery_litigation.format_for_prompt(ctx), uk=uk, difficulty=difficulty
+        )
     else:
-        ctx = None
         builder = _SYS_BUILDERS.get(arena, _sys_negotiation)
-        sys_prompt = builder(sc)
+        sys_prompt = builder(sc, persona, difficulty)
 
     history = [{"role": "system", "content": sys_prompt}]
     for t in session["transcript"]:
@@ -229,17 +260,16 @@ def respond(session: dict, user_msg: str) -> dict:
         max_tokens=1200,
         retries=3,
     )
-    reply     = out.get("reply", "")
-    conceded  = bool(out.get("conceded"))
-    gate      = None
+    reply    = out.get("reply", "")
+    conceded = bool(out.get("conceded"))
+    gate     = None
 
     if conceded:
-        gate = _referee(sc, user_msg, out.get("trigger_claimed", ""))
+        gate = _referee(sc, user_msg, out.get("trigger_claimed", ""), difficulty)
         if not gate.get("earned"):
             conceded = False
             reply = (reply.rstrip() +
-                     "\n\n[That said — I'm not prepared to move on this yet. "
-                     "You haven't given me a compelling enough reason.]")
+                     "\n\n[That said — you haven't given me a compelling enough reason to move on this. My position stands.]")
             out["concession_detail"] = ""
 
     session["turn"] += 1

@@ -5,12 +5,12 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-from . import config, state, db
+from . import config, state, db, llm
 from .engines import adversary, scoring, redteam, desensitize
-from .data import cellar, edgar, bigquery_litigation
+from .data import cellar, edgar, bigquery as bq, bigquery_litigation
 
 # ── App setup ─────────────────────────────────────────────────────────────────
 
@@ -24,6 +24,7 @@ FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
 @app.on_event("startup")
 def startup():
     db.init()
+    bq.ensure_table()   # no-op if GCP_PROJECT not set
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -46,15 +47,39 @@ def index():
     return FileResponse(FRONTEND)
 
 
+@app.get("/intro.mp4")
+def intro_video():
+    path = FRONTEND.parent / "intro.mp4"
+    if path.exists():
+        return FileResponse(str(path), media_type="video/mp4")
+    return Response(status_code=404)
+
+
+@app.get("/demo.png")
+def demo_image():
+    path = FRONTEND.parent / "demo.png"
+    if path.exists():
+        return FileResponse(str(path), media_type="image/png")
+    return Response(status_code=404)
+
+
 # ── Health & meta ─────────────────────────────────────────────────────────────
 
 @app.get("/api/health")
 def health():
     return {
         "ok": True,
-        "key_configured": bool(config.GEMINI_API_KEY),
-        "provider": "gemini",
+        "key_configured": bool(
+            config.GEMINI_API_KEY or config.OPENROUTER_API_KEY or config.GCP_PROJECT
+        ),
         "corpus_size": db.corpus_count(),
+        "gcp": {
+            "project": config.GCP_PROJECT or None,
+            "vertex_ai": llm.vertex_available(),
+            "bigquery": bq.active(),
+            "judge_model": config.JUDGE_MODEL,
+            "vertex_location": config.VERTEX_LOCATION,
+        },
     }
 
 
@@ -77,12 +102,17 @@ def list_scenarios():
 class StartReq(BaseModel):
     scenario_id: str
     lawyer_id: str = "junior_demo"
+    persona: str = "Hardball"
+    difficulty: int | None = None   # None = auto (adaptive)
 
 
 @app.post("/api/session")
 def start_session(req: StartReq):
     sc = load_scenario(req.scenario_id)
-    s = state.new_session(req.scenario_id, sc, req.lawyer_id)
+    s = state.new_session(
+        req.scenario_id, sc, req.lawyer_id,
+        persona=req.persona, difficulty=req.difficulty,
+    )
     bq_context = None
     if sc.get("arena") == "litigation":
         bq_context = bigquery_litigation.get_litigation_context(sc, s["id"])
@@ -90,6 +120,8 @@ def start_session(req: StartReq):
     state.save(s)
     payload = {
         "session_id": s["id"],
+        "difficulty": s["difficulty"],
+        "persona": s["persona"],
         "scenario": {
             "id": sc["id"], "arena": sc.get("arena"),
             "clause_name": sc["clause_name"], "background": sc["background"],
@@ -201,6 +233,7 @@ def dashboard(lawyer_id: str):
         "progress": state.get_progress(lawyer_id),
         "dimensions": state.DIMENSIONS,
         "coach_notes": state.get_coach_notes(lawyer_id),
+        "recommended_difficulty": db.recommended_difficulty(lawyer_id),
     }
 
 
@@ -222,7 +255,9 @@ def add_note(req: NoteReq):
 
 @app.get("/api/corpus/search")
 def corpus_search(clause_type: str = "liability_cap", limit: int = 5):
-    return {"results": db.corpus_search(clause_type, limit)}
+    # Prefer BigQuery when GCP is configured, fall back to SQLite
+    results = bq.search(clause_type, limit) or db.corpus_search(clause_type, limit)
+    return {"results": results, "source": "bigquery" if bq.active() else "sqlite"}
 
 
 @app.post("/api/corpus/build/edgar")

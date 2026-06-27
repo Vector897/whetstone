@@ -1,4 +1,10 @@
-"""Gemini LLM 封装。统一 chat / JSON 解析。"""
+"""LLM client — Vertex AI Gemini, Gemini API (direct), and OpenRouter.
+
+Routing rule:
+  model starts with "gemini" AND GCP_PROJECT is set  →  Vertex AI
+  model starts with "gemini" AND GEMINI_API_KEY set  →  Gemini API (direct)
+  everything else                                      →  OpenRouter
+"""
 from __future__ import annotations
 import json
 import re
@@ -6,15 +12,19 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
+from openai import OpenAI
 from . import config
 
+try:
+    import vertexai
+    from vertexai.generative_models import (
+        GenerativeModel, Content, Part, GenerationConfig,
+    )
+    _VERTEX_AVAILABLE = True
+except ImportError:
+    _VERTEX_AVAILABLE = False
 
-def _normalize_model(model: str | None) -> str:
-    name = (model or config.ADVERSARY_MODEL or config.GEMINI_MODEL or "gemini-3.5-flash").strip()
-    if name.startswith("google/"):
-        name = name[len("google/") :]
-    return name
-
+_or_client: OpenAI | None = None
 
 ADVERSARY_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -26,6 +36,29 @@ ADVERSARY_JSON_SCHEMA: dict[str, Any] = {
     },
     "required": ["reply", "conceded", "concession_detail", "trigger_claimed"],
 }
+
+
+def _normalize_model(model: str | None) -> str:
+    name = (model or config.ADVERSARY_MODEL or config.GEMINI_MODEL or "gemini-3.5-flash").strip()
+    if name.startswith("google/"):
+        name = name[len("google/") :]
+    return name
+
+
+def _openrouter() -> OpenAI:
+    global _or_client
+    if _or_client is None:
+        if not config.OPENROUTER_API_KEY:
+            raise RuntimeError("OPENROUTER_API_KEY not configured (.env)")
+        _or_client = OpenAI(
+            api_key=config.OPENROUTER_API_KEY,
+            base_url=config.OPENROUTER_BASE_URL,
+            default_headers={
+                "HTTP-Referer": "https://github.com/Vector897/whetstone",
+                "X-Title": "Whetstone",
+            },
+        )
+    return _or_client
 
 
 def _to_gemini_payload(
@@ -69,16 +102,16 @@ def _to_gemini_payload(
     return payload
 
 
-def _gemini_request(
+def _gemini_api_request(
     messages: list[dict],
-    model: str | None,
+    model: str,
     temperature: float,
     max_tokens: int,
     json_mode: bool = False,
     json_schema: dict[str, Any] | None = None,
 ) -> str:
     if not config.GEMINI_API_KEY:
-        raise RuntimeError("GEMINI_API_KEY 未配置（检查 .env）")
+        raise RuntimeError("GEMINI_API_KEY not configured (.env)")
 
     model_name = _normalize_model(model)
     url = (
@@ -108,9 +141,63 @@ def _gemini_request(
     return text.strip()
 
 
+def _to_gemini_contents(messages: list[dict]) -> tuple[str, list]:
+    system_parts: list[str] = []
+    contents = []
+    for m in messages:
+        role = m.get("role", "")
+        text = m.get("content", "")
+        if role == "system":
+            system_parts.append(text)
+        elif role == "user":
+            contents.append(Content(role="user", parts=[Part.from_text(text)]))
+        elif role in ("assistant", "model"):
+            contents.append(Content(role="model", parts=[Part.from_text(text)]))
+    return "\n\n".join(system_parts), contents
+
+
+def _chat_vertex(messages: list[dict], model: str, temperature: float = 0.7,
+                 max_tokens: int = 1200) -> str:
+    if not _VERTEX_AVAILABLE:
+        raise RuntimeError(
+            "google-cloud-aiplatform not installed — "
+            "pip install google-cloud-aiplatform>=1.60"
+        )
+    vertexai.init(project=config.GCP_PROJECT, location=config.VERTEX_LOCATION)
+    system_txt, contents = _to_gemini_contents(messages)
+    gem = GenerativeModel(model, system_instruction=system_txt or None)
+    resp = gem.generate_content(
+        contents,
+        generation_config=GenerationConfig(
+            temperature=temperature,
+            max_output_tokens=max_tokens,
+        ),
+    )
+    return resp.text.strip()
+
+
+def _route_gemini(messages: list[dict], model: str, temperature: float,
+                  max_tokens: int, json_mode: bool = False,
+                  json_schema: dict[str, Any] | None = None) -> str:
+    if config.GCP_PROJECT and _VERTEX_AVAILABLE:
+        return _chat_vertex(messages, model=model, temperature=temperature,
+                            max_tokens=max_tokens)
+    if config.GEMINI_API_KEY:
+        return _gemini_api_request(
+            messages, model, temperature, max_tokens, json_mode, json_schema
+        )
+    raise RuntimeError("No Gemini backend configured (set GCP_PROJECT or GEMINI_API_KEY)")
+
+
 def chat(messages: list[dict], model: str | None = None, temperature: float = 0.7,
          max_tokens: int = 1200) -> str:
-    return _gemini_request(messages, model, temperature, max_tokens, json_mode=False)
+    m = _normalize_model(model)
+    if m.startswith("gemini"):
+        return _route_gemini(messages, m, temperature, max_tokens, json_mode=False)
+    resp = _openrouter().chat.completions.create(
+        model=m, messages=messages, temperature=temperature, max_tokens=max_tokens,
+    )
+    return (resp.choices[0].message.content or "").strip()
 
 
 def _extract_json(text: str) -> Any:
@@ -126,7 +213,6 @@ def _extract_json(text: str) -> Any:
 
 
 def _fallback_fields(text: str) -> dict | None:
-    """Last-resort parser when json.loads fails on a nearly-valid object."""
     reply = re.search(r'"reply"\s*:\s*"((?:[^"\\]|\\.)*)"', text, re.DOTALL)
     if not reply:
         return None
@@ -152,23 +238,28 @@ def chat_json(
     last_err = None
     working = list(messages)
     schema = json_schema or ADVERSARY_JSON_SCHEMA
+    m = _normalize_model(model)
+    can_use_gemini_schema = (
+        m.startswith("gemini") and config.GEMINI_API_KEY
+        and not (config.GCP_PROJECT and _VERTEX_AVAILABLE)
+    )
+
     for attempt in range(retries + 1):
         use_json_mode = attempt < retries
         temp = temperature if attempt == 0 else min(temperature, 0.2)
         try:
-            raw = _gemini_request(
-                working,
-                model,
-                temp,
-                max_tokens,
-                json_mode=use_json_mode,
-                json_schema=schema if use_json_mode else None,
-            )
-            if not raw or not raw.strip().startswith(("{", "[")):
-                if use_json_mode:
-                    raw = _gemini_request(
-                        working, model, temp, max_tokens, json_mode=False
+            if can_use_gemini_schema:
+                raw = _gemini_api_request(
+                    working, m, temp, max_tokens,
+                    json_mode=use_json_mode,
+                    json_schema=schema if use_json_mode else None,
+                )
+                if not raw.strip().startswith(("{", "[")) and use_json_mode:
+                    raw = _gemini_api_request(
+                        working, m, temp, max_tokens, json_mode=False
                     )
+            else:
+                raw = chat(working, model=model, temperature=temp, max_tokens=max_tokens)
             try:
                 return _extract_json(raw)
             except json.JSONDecodeError:
@@ -187,3 +278,7 @@ def chat_json(
                 ),
             }]
     raise ValueError(f"JSON parse failed: {last_err}")
+
+
+def vertex_available() -> bool:
+    return _VERTEX_AVAILABLE and bool(config.GCP_PROJECT)
