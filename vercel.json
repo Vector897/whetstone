@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "name": "whetstone",
+  "buildCommand": "",
+  "outputDirectory": "frontend",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://whetstone-hack.onrender.com/api/$1"
+    },
+    {
+      "source": "/intro.mp4",
+      "destination": "https://whetstone-hack.onrender.com/intro.mp4"
+    },
+    {
+      "source": "/demo.png",
+      "destination": "https://whetstone-hack.onrender.com/demo.png"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    }
+  ]
+}

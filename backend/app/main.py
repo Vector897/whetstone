@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
 from . import config, state, db, llm
+from . import skills as skills_profile
 from .engines import adversary, scoring, redteam, desensitize
 from .data import cellar, edgar, bigquery as bq, bigquery_litigation
 
@@ -235,6 +236,12 @@ def dashboard(lawyer_id: str):
         "coach_notes": state.get_coach_notes(lawyer_id),
         "recommended_difficulty": db.recommended_difficulty(lawyer_id),
     }
+
+
+@app.get("/api/skills/{lawyer_id}")
+def human_skills(lawyer_id: str):
+    progress = state.get_progress(lawyer_id)
+    return skills_profile.human_skills_profile(lawyer_id, progress)
 
 
 class NoteReq(BaseModel):
