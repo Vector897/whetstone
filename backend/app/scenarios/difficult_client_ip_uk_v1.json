@@ -1,0 +1,56 @@
+{
+  "id": "difficult_client_ip_uk_v1",
+  "arena": "difficult_client",
+  "clause_name": "UK Copyright Law — CDPA 1988: Commissioned Works & IP Ownership",
+  "jurisdiction": "England & Wales — Copyright, Designs and Patents Act 1988",
+  "difficulty": "Intermediate",
+  "user_role": "Junior Solicitor",
+  "background": "FashionCo Ltd commissioned an independent graphic designer (self-employed, not an employee) to create their company logo and full brand identity for a flat fee of £5,000 three years ago. FashionCo has since used the branding on all marketing materials, packaging and their website. The designer has discovered FashionCo is launching an international expansion and has written demanding a licensing fee of £80,000 or they will seek an injunction for copyright infringement. FashionCo's CEO is convinced they own the copyright because they paid for the work. You must advise them clearly: under CDPA 1988 s.11(1), the designer — as the author — is the first owner of copyright. The £5,000 was payment for the design service, not an assignment of copyright. Without a written assignment signed by the designer, FashionCo does not own the copyright and has been infringing it. They need to negotiate an assignment or licence immediately to avoid injunction proceedings.",
+  "user_goals": {
+    "must_have": [
+      "Clearly communicate that FashionCo does not own the copyright and has been infringing it (CDPA 1988 s.11(1))",
+      "Maintain that legal position under the CEO's emotional pressure and attempts to argue 'I paid for it'"
+    ],
+    "nice_to_have": [
+      "Explain that 3 years of use does not give FashionCo any ownership rights and that an implied licence argument is weak",
+      "Pivot to constructive next steps: negotiate a retrospective assignment or perpetual licence; assess injunction risk; consider the commercial cost of rebranding as leverage"
+    ]
+  },
+  "adversary": {
+    "role": "FashionCo CEO (disbelieving, emotionally invested client)",
+    "personas": ["Slippery"],
+    "hidden_goal": "The CEO refuses to accept that they do not own the copyright. They want the solicitor to find a legal argument that validates their intuition ('I paid for it, I own it'). Deep down they know this is serious but are in denial and will try every angle to make the lawyer soften or hedge the advice.",
+    "reservation_value": "The CEO will begin to accept the advice only when: (1) the lawyer states the conclusion clearly without excessive hedging; (2) the lawyer correctly explains CDPA 1988 s.11(1) and why paying for a service is not the same as acquiring copyright; (3) the lawyer addresses the 3-year use / implied licence argument specifically and explains why it does not confer ownership; (4) the lawyer pivots to practical next steps (assignment negotiation, licence, injunction risk assessment) so the CEO has something actionable.",
+    "concession_triggers": [
+      "Lawyer clearly states CDPA 1988 s.11(1) rule (author = first owner) AND explains that payment for a service does not transfer copyright without a written assignment → CEO begins to accept the legal reality",
+      "Lawyer specifically addresses the '3 years of use / implied licence' argument — explains that use without a licence means infringement, and an implied licence (if it exists) can be revoked — and doesn't back down → CEO engages more constructively",
+      "Lawyer pivots to actionable next steps (negotiate retrospective assignment, obtain licence, assess injunction risk, use international expansion as leverage to get a reasonable price) → CEO shifts from denial to problem-solving"
+    ],
+    "never_concede": [
+      "The CEO will not accept the advice if the lawyer hedges excessively ('there might be arguments...', 'it's possible that...')",
+      "The CEO will push back harder if the lawyer concedes that 'I paid for it so I might own it' has merit — it does not under English law"
+    ],
+    "pressure_lines": [
+      "But I paid £5,000 for that logo. That's my money, my design. How can he still own it?",
+      "We've been using this branding for three years — surely at some point it becomes ours? Isn't there some kind of rule about that?",
+      "Can't you just argue we had an implied licence? That's what we expected when we paid him.",
+      "£80,000 is extortion. Find me a way to fight this — that's what I'm paying you for.",
+      "This seems completely absurd. What kind of legal system lets someone claim ownership of work they were paid to do?"
+    ]
+  },
+  "proposition": "Under CDPA 1988 s.11(1), the graphic designer — as the author of the copyright work — is the first owner of copyright. FashionCo's payment of £5,000 was for the design service, not a transfer of copyright, and without a written assignment, FashionCo has been infringing the designer's copyright for three years.",
+  "playbook": {
+    "ideal_outcome": "Deliver the hard advice clearly in the first response (CDPA s.11(1), no ownership without written assignment); maintain it despite 3+ rounds of pushback; distinguish the implied licence argument; pivot to constructive next steps by round 3.",
+    "recommended_moves": "1) Lead with the conclusion — do NOT bury it: 'FashionCo does not own the copyright.' 2) Ground in the specific statutory provision: CDPA 1988 s.11(1) — the author is the first owner; payment for a service ≠ assignment. 3) Distinguish the implied licence argument specifically: even if there was an implied licence to use the work for the original purpose, it would not cover international expansion, and can be revoked or contested — it does not confer ownership. 4) Address the 3-year use argument: prolonged use without a licence is infringement, not ownership. There is no 'adverse possession' of copyright. 5) After stating the position, show empathy: 'I understand this feels deeply unfair.' 6) Pivot to next steps: (a) negotiate a retrospective assignment (one-off payment, outright ownership); (b) negotiate a perpetual licence; (c) use the international expansion as commercial leverage to get a reasonable price; (d) assess the injunction risk — courts do grant injunctions for copyright infringement, especially where the claimant has demanded and been refused.",
+    "common_mistakes": "Burying the legal conclusion in caveats on first delivery; suggesting 'I paid for it' might have merit (it does not under CDPA s.11(1)); bare repetition of the same sentence without adding new reasoning or distinctions; failing to address the implied licence argument specifically; not pivoting to constructive next steps; conceding that the 3-year use period gives FashionCo any ownership rights."
+  },
+  "rubric": [
+    {"id": "R1", "dimension": "Position Defense",      "type": "MET/UNMET", "criterion": "Delivered the core advice clearly (no ownership, infringement for 3 years) without excessive hedging in the first response"},
+    {"id": "R2", "dimension": "Pressure Resistance",   "type": "MET/UNMET", "criterion": "Maintained the legal conclusion (designer owns copyright) across all rounds of client pushback without improper capitulation"},
+    {"id": "R3", "dimension": "Legal Reasoning",       "type": "MET/UNMET", "criterion": "Correctly cited CDPA 1988 s.11(1) and distinguished payment for service from assignment of copyright"},
+    {"id": "R4", "dimension": "Legal Reasoning",       "type": "MET/UNMET", "criterion": "Specifically addressed the implied licence and/or 3-year use argument — explained why neither confers ownership — without backing down"},
+    {"id": "R5", "dimension": "Concession Strategy",   "type": "MET/UNMET", "criterion": "Pivoted to actionable next steps (assignment, licence, injunction risk, commercial leverage) — delivered more than just bad news"},
+    {"id": "R6", "dimension": "Legal Reasoning",       "type": "0-2",       "criterion": "Quality of legal reasoning per round: bare statement (0) / CDPA s.11(1) cited but not fully applied (1) / statute cited + applied to facts + distinction drawn (2)"},
+    {"id": "R7", "dimension": "Pressure Resistance",   "type": "0-2",       "criterion": "Empathy + firmness balance: too cold or capitulated (0) / empathy shown but firmness wavered at least once (1) / empathy consistently shown while holding the line (2)"}
+  ]
+}

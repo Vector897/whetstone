@@ -4,6 +4,8 @@
 *.md
 *.txt
 *.pdf
+# exceptions — code files that happen to use .txt extension
+!backend/requirements.txt
 
 # secrets
 .env

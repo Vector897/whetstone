@@ -1,6 +1,4 @@
-"""Session & progress management — backed by SQLite via db.py.
-No imports from main.py (avoids circular dependency).
-"""
+"""Session & progress management — backed by SQLite via db.py."""
 from __future__ import annotations
 import uuid
 from . import db
@@ -8,22 +6,26 @@ from . import db
 DIMENSIONS = db.DIMENSIONS
 
 
-def new_session(scenario_id: str, scenario: dict, lawyer_id: str = "junior_demo") -> dict:
+def new_session(scenario_id: str, scenario: dict, lawyer_id: str = "junior_demo",
+                persona: str = "Hardball", difficulty: int | None = None) -> dict:
     sid = uuid.uuid4().hex[:12]
-    db.session_create(sid, scenario_id, lawyer_id)
+    lvl = difficulty if difficulty is not None else db.recommended_difficulty(lawyer_id)
+    db.session_create(sid, scenario_id, lawyer_id, persona=persona, difficulty=lvl)
     return {
         "id": sid, "scenario_id": scenario_id,
         "scenario": scenario, "lawyer_id": lawyer_id,
+        "persona": persona, "difficulty": lvl,
         "transcript": [], "turn": 0, "finished": False, "score": None,
     }
 
 
 def get(sid: str, scenario: dict | None = None) -> dict | None:
-    """Load session from DB. Caller must supply `scenario` dict (loaded from disk)."""
     row = db.session_get(sid)
     if row is None:
         return None
-    return {**row, "scenario": scenario or {}}
+    return {**row, "scenario": scenario or {},
+            "persona": row.get("persona", "Hardball"),
+            "difficulty": row.get("difficulty", 2)}
 
 
 def save(session: dict) -> None:

@@ -28,7 +28,9 @@ def init() -> None:
         finished    INTEGER DEFAULT 0,
         turn        INTEGER DEFAULT 0,
         transcript  TEXT DEFAULT '[]',
-        score       TEXT DEFAULT NULL
+        score       TEXT DEFAULT NULL,
+        persona     TEXT DEFAULT 'Hardball',
+        difficulty  INTEGER DEFAULT 2
     );
     CREATE TABLE IF NOT EXISTS progress (
         lawyer_id   TEXT NOT NULL,
@@ -58,10 +60,11 @@ def init() -> None:
 
 # ── Sessions ──────────────────────────────────────────────────────────────────
 
-def session_create(sid: str, scenario_id: str, lawyer_id: str) -> None:
+def session_create(sid: str, scenario_id: str, lawyer_id: str,
+                   persona: str = "Hardball", difficulty: int = 2) -> None:
     _conn().execute(
-        "INSERT OR REPLACE INTO sessions (id, scenario_id, lawyer_id) VALUES (?,?,?)",
-        (sid, scenario_id, lawyer_id))
+        "INSERT OR REPLACE INTO sessions (id, scenario_id, lawyer_id, persona, difficulty) VALUES (?,?,?,?,?)",
+        (sid, scenario_id, lawyer_id, persona, difficulty))
     _conn().commit()
 
 
@@ -73,6 +76,8 @@ def session_get(sid: str) -> dict | None:
     d["transcript"] = json.loads(d["transcript"] or "[]")
     d["score"] = json.loads(d["score"]) if d["score"] else None
     d["finished"] = bool(d["finished"])
+    d["persona"]     = d.get("persona", "Hardball")
+    d["difficulty"]  = int(d.get("difficulty", 2))
     return d
 
 
@@ -164,3 +169,22 @@ def corpus_search(clause_type: str, limit: int = 10) -> list:
 
 def corpus_count() -> int:
     return _conn().execute("SELECT COUNT(*) FROM corpus").fetchone()[0]
+
+
+def recommended_difficulty(lawyer_id: str) -> int:
+    """Compute adaptive difficulty 1–3 from historical overall progress.
+    1 = beginner (< 40% overall), 2 = standard (40–74%), 3 = hard (≥ 75%).
+    """
+    rows = _conn().execute(
+        "SELECT score, max_score FROM progress WHERE lawyer_id=?", (lawyer_id,)
+    ).fetchall()
+    total_score = sum(r["score"] for r in rows)
+    total_max   = sum(r["max_score"] for r in rows)
+    if total_max == 0:
+        return 1
+    pct = 100 * total_score / total_max
+    if pct >= 75:
+        return 3
+    if pct >= 40:
+        return 2
+    return 1
