@@ -1,6 +1,6 @@
 # ⚔️ Whetstone — Legal Training Dojo
 
-> **[Try Now](https://whetstone-vercel.vercel.app/)**
+> ****[Try Now](https://whetstone-vercel.vercel.app/)****
 
 ![Whetstone Demo](frontend/demo.png)
 
