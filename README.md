@@ -1,6 +1,6 @@
 # ⚔️ Whetstone — Legal Training Dojo
 
-> **Cambridge Hack the Law 2026** · Legora Challenge: *The Sparring Room*
+> **[Try Now](https://whetstone-vercel.vercel.app/)**
 
 ![Whetstone Demo](frontend/demo.png)
 
