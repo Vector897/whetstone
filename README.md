@@ -38,7 +38,7 @@ Junior lawyers learn by doing — but real clients are expensive mistakes. Whets
 - **Adaptive Difficulty** — Level 1–3 auto-set from score history; adjusts automatically based on rolling performance
 - **Voice Mode** — Web Speech API, `lang='en-GB'`, mic button in chat
 - **Turning-Point Replay** — see the exact exchange where the round turned, with a stronger-play suggestion
-- **PII Redaction** — Microsoft Presidio + regex fallback, human-in-the-loop approve/reject UI
+- **PII Redaction** — regex rules, plus Microsoft Presidio when it is installed (not in requirements.txt), human-in-the-loop approve/reject UI
 - **Legal Corpus** — SEC EDGAR full-text search + CUAD dataset + EU Cellar API (GDPR, IP Directive)
 - **Red/Blue Team Debate** — two AI lawyers debate; you identify the planted flaw
 - **Progress Dashboard** — radial charts, sparklines, streak counter, coaching notes
@@ -66,9 +66,12 @@ Junior lawyers learn by doing — but real clients are expensive mistakes. Whets
 ```
 Frontend    React 18 (CDN) · Tailwind CSS · Web Speech API · SVG Radar Chart
 Backend     FastAPI · Python 3.13 · SQLite (WAL mode)
-AI Models   Claude Sonnet 4.6 (adversary) — OpenRouter
-            Gemini 2.0 Flash (judge/scoring/referee) — Vertex AI (GCP)
+AI Models   Adversary: claude-3.7-sonnet via OpenRouter, or Gemini when GEMINI_API_KEY is set
+            Judge/scoring/referee: Gemini 2.0 Flash (Vertex AI when GCP_PROJECT is set, else Gemini API);
+              llama-3.1-nemotron-70b via OpenRouter when neither is set
+            Red-team: llama-3.1-nemotron-70b via OpenRouter
             Perplexity sonar-pro (legal search / citation grounding) — OpenRouter
+            All models can be overridden with ADVERSARY_MODEL / JUDGE_MODEL / REDTEAM_MODEL
 Multi-Agent orchestrator.py — 5-agent registry: adversary · referee · scorer · coach · red-team
 CoT         4-step reasoning chain (referee) · per-criterion chain (scorer)
 Anti-Halluc grounding.py — quote verify · trigger validate · majority-vote referee · score clamp · schema guard
@@ -78,7 +81,7 @@ Growth      session_results table · /api/growth/{id} · delta % · sparkline tr
 Hints       /api/hint/{id} · Perplexity-grounded coaching with real legal citations
 Sample      /api/sample_analysis/{id} · model answer with exact legal citations and model phrases
 Data        SEC EDGAR EFTS · CUAD (HuggingFace) · EU Cellar SPARQL API
-Safety      Microsoft Presidio PII redaction
+Safety      PII redaction: regex, plus Microsoft Presidio if installed
 Deployment  Google Cloud Run (europe-west2) · BigQuery corpus table
 ```
 
@@ -97,7 +100,8 @@ pip install -r backend/requirements.txt
 
 # Configure API keys
 copy .env.example .env
-# Edit .env: set OPENROUTER_API_KEY
+# Edit .env: set OPENROUTER_API_KEY (adversary, red-team, Perplexity hints)
+# Optional: GEMINI_API_KEY switches the adversary and judge to Gemini
 
 # Start server (frontend + backend in one)
 uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
@@ -109,13 +113,12 @@ uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ## Deploy to Google Cloud Run
 
 ```bash
-# From D:\Whetstone — run from project root to avoid WinError 1920
-cd D:\Whetstone
-gcloud config set project whetstone-500713
+# Run from the repository root
+gcloud config set project YOUR_GCP_PROJECT
 gcloud run deploy whetstone \
   --source . --port 8080 --allow-unauthenticated \
   --region europe-west2 \
-  --set-env-vars="OPENROUTER_API_KEY=YOUR_KEY,GCP_PROJECT=whetstone-500713,VERTEX_LOCATION=europe-west2"
+  --set-env-vars="OPENROUTER_API_KEY=YOUR_KEY,GCP_PROJECT=YOUR_GCP_PROJECT,VERTEX_LOCATION=europe-west2"
 ```
 
 ---
