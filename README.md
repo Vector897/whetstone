@@ -123,7 +123,11 @@ gcloud run deploy whetstone \
 
 ---
 
-## Hackathon Compliance
+## Hackathon submission notes
+
+Built for Cambridge Hack the Law 2026 by Team Whetstone.
+
+### Requirement checklist
 
 | Requirement | Status |
 |---|---|
@@ -148,7 +152,3 @@ gcloud run deploy whetstone \
 | AI Safety — Multi-Agent | ✅ 5-agent registry · Coach Agent post-session drill plan |
 | AI Safety — Chain-of-Thought | ✅ Mandatory `_reasoning` chain in referee + scorer before verdict |
 | AI Safety — HITL | ✅ Senior reviewer flag → override → audit trail in SQLite |
-
----
-
-*Cambridge Hack the Law 2026 · Team Whetstone*
